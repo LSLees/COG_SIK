@@ -33,10 +33,5 @@ void USIK_SetItemPaymentRules::Activate()
     JsonObject->SetStringField(TEXT("partner_accounts"), Var_PartnerAccounts);
     JsonObject->SetBoolField(TEXT("validate_only"), Var_ValidateOnly);
     JsonObject->SetBoolField(TEXT("make_workshop_files_subscribable"), Var_MakeWorkshopFilesSubscribable);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_SetItemPaymentRules::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

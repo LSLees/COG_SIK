@@ -24,12 +24,7 @@ void USIK_SupportGetAssetHistory::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("assetid"), Var_AssetId);
-    JsonObject->SetNumberField(TEXT("contextid"), Var_ContextId);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_SupportGetAssetHistory::OnResponseReceived);
-    Request->ProcessRequest();
+    JsonObject->SetStringField(TEXT("assetid"), LexToString(Var_AssetId));
+    JsonObject->SetStringField(TEXT("contextid"), LexToString(Var_ContextId));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

@@ -11,7 +11,7 @@ FString USIK_UserStatsLibrary::GetLeaderboardName(int32 LeaderboardId)
 	{
 		return FString();
 	}
-	return SteamUserStats()->GetLeaderboardName(LeaderboardId);
+	return UTF8_TO_TCHAR(SteamUserStats()->GetLeaderboardName(LeaderboardId));
 #else
 	return FString();
 #endif
@@ -347,10 +347,10 @@ int32 USIK_UserStatsLibrary::GetMostAchievedAchievementInfo(FString& Achievement
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamUserStats() == nullptr)
 	{
-		return false;
+		return -1;
 	}
-	char Name[256];
-	int32 Result = SteamUserStats()->GetMostAchievedAchievementInfo(TCHAR_TO_UTF8(*AchievementName), 256, &Percent, &bIsAchieved);
+	char Name[256] = {};
+	int32 Result = SteamUserStats()->GetMostAchievedAchievementInfo(Name, sizeof(Name), &Percent, &bIsAchieved);
 	AchievementName = FString(UTF8_TO_TCHAR(Name));
 	return Result;
 #else
@@ -364,10 +364,10 @@ int32 USIK_UserStatsLibrary::GetNextMostAchievedAchievementInfo(int32 IteratorPr
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamUserStats() == nullptr)
 	{
-		return false;
+		return -1;
 	}
-	char Name[256];
-	int32 Result = SteamUserStats()->GetNextMostAchievedAchievementInfo(IteratorPrevious, TCHAR_TO_UTF8(*AchievementName), 256, &Percent, &bIsAchieved);
+	char Name[256] = {};
+	int32 Result = SteamUserStats()->GetNextMostAchievedAchievementInfo(IteratorPrevious, Name, sizeof(Name), &Percent, &bIsAchieved);
 	AchievementName = FString(UTF8_TO_TCHAR(Name));
 	return Result;
 #else
@@ -382,15 +382,14 @@ int32 USIK_UserStatsLibrary::GetGlobalStatHistoryInt(const FString& StatName, TA
 	{
 		return false;
 	}
-	double *DataArray = new double[0];
-	const uint32 cubData = 0;
-	const int32 DataCount = SteamUserStats()->GetGlobalStatHistory(TCHAR_TO_UTF8(*StatName), DataArray, cubData);
-	Data.SetNum(cubData);
-	for(int32 i = 0; i < cubData; i++)
+	// One entry per day, starting with today. Steam keeps at most 60 days of history.
+	int64 History[60] = {};
+	const int32 DataCount = FMath::Clamp<int32>(SteamUserStats()->GetGlobalStatHistory(TCHAR_TO_UTF8(*StatName), History, sizeof(History)), 0, UE_ARRAY_COUNT(History));
+	Data.SetNum(DataCount);
+	for(int32 i = 0; i < DataCount; i++)
 	{
-		Data[i] = DataArray[i];
+		Data[i] = static_cast<int32>(FMath::Clamp<int64>(History[i], MIN_int32, MAX_int32));
 	}
-	delete[] DataArray;
 	return DataCount;
 #else
 	return 0;
@@ -404,15 +403,14 @@ int32 USIK_UserStatsLibrary::GetGlobalStatHistoryFloat(const FString& StatName, 
 	{
 		return false;
 	}
-	double *DataArray = new double[0];
-	const uint32 cubData = 0;
-	const int32 DataCount = SteamUserStats()->GetGlobalStatHistory(TCHAR_TO_UTF8(*StatName), DataArray, cubData);
-	Data.SetNum(cubData);
-	for(int32 i = 0; i < cubData; i++)
+	// One entry per day, starting with today. Steam keeps at most 60 days of history.
+	double History[60] = {};
+	const int32 DataCount = FMath::Clamp<int32>(SteamUserStats()->GetGlobalStatHistory(TCHAR_TO_UTF8(*StatName), History, sizeof(History)), 0, UE_ARRAY_COUNT(History));
+	Data.SetNum(DataCount);
+	for(int32 i = 0; i < DataCount; i++)
 	{
-		Data[i] = DataArray[i];
+		Data[i] = static_cast<float>(History[i]);
 	}
-	delete[] DataArray;
 	return DataCount;
 #else
 	return 0;

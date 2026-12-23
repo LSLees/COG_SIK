@@ -27,10 +27,5 @@ void USIK_GetSchemaForGame::Activate()
     {
         JsonObject->SetStringField(TEXT("l"), Var_Language);
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetSchemaForGame::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

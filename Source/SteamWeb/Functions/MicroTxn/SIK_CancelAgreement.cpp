@@ -24,13 +24,8 @@ void USIK_CancelAgreement::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
-    JsonObject->SetNumberField(TEXT("agreementid"), Var_AgreementId);
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
+    JsonObject->SetStringField(TEXT("agreementid"), LexToString(Var_AgreementId));
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_CancelAgreement::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

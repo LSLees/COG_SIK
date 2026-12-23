@@ -19,11 +19,6 @@ void USIK_GetGlobalAchievementPercentagesForApp::Activate()
     Request->SetVerb("GET");
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
-    JsonObject->SetNumberField(TEXT("gameid"), Var_GameId);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetGlobalAchievementPercentagesForApp::OnResponseReceived);
-    Request->ProcessRequest();    
+    JsonObject->SetStringField(TEXT("gameid"), LexToString(Var_GameId));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

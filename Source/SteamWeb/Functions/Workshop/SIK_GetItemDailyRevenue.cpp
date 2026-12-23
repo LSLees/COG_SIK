@@ -28,10 +28,5 @@ void USIK_GetItemDailyRevenue::Activate()
     JsonObject->SetNumberField(TEXT("item_id"), Var_ItemId);
     JsonObject->SetNumberField(TEXT("date_start"), Var_DateStart);
     JsonObject->SetNumberField(TEXT("date_end"), Var_DateEnd);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetItemDailyRevenue::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

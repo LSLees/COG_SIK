@@ -28,16 +28,11 @@ void USIK_ProcessAgreement::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("orderid"), Var_OrderId);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
-    JsonObject->SetNumberField(TEXT("agreementid"), Var_AgreementId);
+    JsonObject->SetStringField(TEXT("orderid"), LexToString(Var_OrderId));
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
+    JsonObject->SetStringField(TEXT("agreementid"), LexToString(Var_AgreementId));
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetNumberField(TEXT("amount"), Var_Amount);
     JsonObject->SetStringField(TEXT("currency"), Var_Currency);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_ProcessAgreement::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

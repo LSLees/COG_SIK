@@ -30,16 +30,11 @@ void USIK_RequestPlayerGameBan::Activate()
 	TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
 	JsonObject->SetStringField(TEXT("key"), Var_Key);
 	JsonObject->SetNumberField(TEXT("appid"), Var_AppID);
-	JsonObject->SetNumberField(TEXT("steamid"), Var_SteamID);
-	JsonObject->SetNumberField(TEXT("reportid"), Var_ReportId);
+	JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamID));
+	JsonObject->SetStringField(TEXT("reportid"), LexToString(Var_ReportId));
 	JsonObject->SetStringField(TEXT("cheatdescription"), Var_CheatDescription);
 	JsonObject->SetNumberField(TEXT("duration"), Var_Duration);
 	JsonObject->SetBoolField(TEXT("delayban"), Var_bDelayBan);
 	JsonObject->SetNumberField(TEXT("flags"), Var_Flags);
-	FString Content;
-	TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-	FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-	Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-	Request->OnProcessRequestComplete().BindUObject(this, &USIK_RequestPlayerGameBan::OnResponseReceived);
-	Request->ProcessRequest();
+	SendRequest(Request, JsonObject.ToSharedRef());
 }

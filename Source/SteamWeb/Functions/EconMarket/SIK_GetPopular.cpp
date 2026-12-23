@@ -33,10 +33,5 @@ void USIK_GetPopular::Activate()
     {
         JsonObject->SetNumberField(TEXT("rows"), Var_OptionalSettings.Rows);
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetPopular::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

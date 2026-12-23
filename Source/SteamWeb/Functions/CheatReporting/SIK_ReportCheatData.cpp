@@ -36,7 +36,7 @@ void USIK_ReportCheatData::Activate()
 	TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
 	JsonObject->SetStringField(TEXT("key"), Var_Key);
 	JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-	JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+	JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
 	JsonObject->SetStringField(TEXT("pathandfilename"), Var_PathAndFileName);
 	JsonObject->SetStringField(TEXT("webcheaturl"), Var_WebCheatUrl);
 	JsonObject->SetNumberField(TEXT("time_now"), Var_TimeNow);
@@ -45,12 +45,7 @@ void USIK_ReportCheatData::Activate()
 	JsonObject->SetStringField(TEXT("cheatname"), Var_CheatName);
 	JsonObject->SetNumberField(TEXT("game_process_id"), Var_GameProcessId);
 	JsonObject->SetNumberField(TEXT("cheat_process_id"), Var_CheatProcessId);
-	JsonObject->SetNumberField(TEXT("cheat_param_1"), Var_CheatParam1);
-	JsonObject->SetNumberField(TEXT("cheat_param_2"), Var_CheatParam2);
-	FString Content;
-	TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-	FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-	Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-	Request->OnProcessRequestComplete().BindUObject(this, &USIK_ReportCheatData::OnResponseReceived);
-	Request->ProcessRequest();
+	JsonObject->SetStringField(TEXT("cheat_param_1"), LexToString(Var_CheatParam1));
+	JsonObject->SetStringField(TEXT("cheat_param_2"), LexToString(Var_CheatParam2));
+	SendRequest(Request, JsonObject.ToSharedRef());
 }

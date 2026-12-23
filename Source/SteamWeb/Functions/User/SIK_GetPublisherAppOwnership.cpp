@@ -14,18 +14,13 @@ USIK_GetPublisherAppOwnership* USIK_GetPublisherAppOwnership::GetPublisherAppOwn
 void USIK_GetPublisherAppOwnership::Activate()
 {
     Super::Activate();
-    FString URL = FString::Printf(TEXT("%s/ISteamUser/GetPublisherAppOwnership/v1/"), *APIEndpoint);
+    FString URL = FString::Printf(TEXT("%s/ISteamUser/GetPublisherAppOwnership/v4/"), *APIEndpoint);
     TSharedRef<IHttpRequest> Request = FHttpModule::Get().CreateRequest();
     Request->SetURL(URL);
     Request->SetVerb("GET");
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetPublisherAppOwnership::OnResponseReceived);
-    Request->ProcessRequest();
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

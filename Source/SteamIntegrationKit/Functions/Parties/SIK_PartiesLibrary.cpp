@@ -27,10 +27,16 @@ bool USIK_PartiesLibrary::GetAvailableBeaconLocations(int32 MaxNumberOfLocations
 	{
 		return false;
 	}
-	SteamPartyBeaconLocation_t Locations_t[50];
+	uint32 NumAvailable = 0;
+	if(!SteamParties()->GetNumAvailableBeaconLocations(&NumAvailable))
+	{
+		return false;
+	}
+	TArray<SteamPartyBeaconLocation_t> Locations_t;
+	Locations_t.SetNumZeroed(FMath::Clamp(MaxNumberOfLocations, 0, static_cast<int32>(NumAvailable)));
 	TArray<FSIK_SteamPartyBeaconLocation> LocationsOut;
-	auto Rsponse = SteamParties()->GetAvailableBeaconLocations(Locations_t,MaxNumberOfLocations);
-	for(int i = 0; i < MaxNumberOfLocations; i++)
+	auto Rsponse = SteamParties()->GetAvailableBeaconLocations(Locations_t.GetData(), Locations_t.Num());
+	for(int i = 0; Rsponse && i < Locations_t.Num(); i++)
 	{
 		FSIK_SteamPartyBeaconLocation Location = FSIK_SteamPartyBeaconLocation(Locations_t[i]);
 		LocationsOut.Add(Location);
@@ -99,12 +105,12 @@ bool USIK_PartiesLibrary::GetBeaconDetails(FSIK_PartyBeaconID BeaconID, FSIK_Ste
 		return false;
 	}
 	SteamPartyBeaconLocation_t Location_t;
-	char MetaData_t[1024];
+	char MetaData_t[1024] = {};
 	CSteamID CreatorId_t;
 	bool Response = SteamParties()->GetBeaconDetails(BeaconID.GetPartyBeaconID(), &CreatorId_t, &Location_t, MetaData_t, 1024);
 	CreatorId = CreatorId_t;
 	Location = FSIK_SteamPartyBeaconLocation(Location_t);
-	MetaData = FString(MetaData_t);
+	MetaData = FString(UTF8_TO_TCHAR(MetaData_t));
 	return Response;
 #else
 	return false;
@@ -120,10 +126,10 @@ bool USIK_PartiesLibrary::GetBeaconLocationData(FSIK_SteamPartyBeaconLocation Be
 		return false;
 	}
 	ESteamPartyBeaconLocationData LocationType_t = ESteamPartyBeaconLocationData::k_ESteamPartyBeaconLocationDataName;
-	char LocationString_t[1024];
+	char LocationString_t[1024] = {};
 	bool Response = SteamParties()->GetBeaconLocationData(BeaconLocation.GetSteamPartyBeaconLocation(), LocationType_t, LocationString_t, 1024);
 	LocationType = static_cast<ESIK_SteamPartyBeaconLocationType>(LocationType_t);
-	LocationString = FString(LocationString_t);
+	LocationString = FString(UTF8_TO_TCHAR(LocationString_t));
 	return Response;
 #else
 	return false;

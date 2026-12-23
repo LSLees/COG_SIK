@@ -407,7 +407,7 @@ void FSteamAuthHandlerComponent::Incoming(FBitReader& Packet)
 		}
 	}
 #if ENGINE_MAJOR_VERSION >= 5 && ENGINE_MINOR_VERSION > 2
-	else if (Handler && Handler->Mode == UE::Handler::Mode::Server && Header.Type == ESteamAuthMsgType::ResendKey)
+	else if (Handler && Handler->Mode == UE::Handler::Mode::Server && Header.Type == ESteamAuthMsgType::ResendResult)
 #else
 	else if (Handler && Handler->Mode == Handler::Mode::Server && Header.Type == ESteamAuthMsgType::ResendResult)
 #endif

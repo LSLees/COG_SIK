@@ -95,7 +95,7 @@ bool USIK_NetworkingUtilsLibrary::ParsePingLocationString(const FString& PingLoc
 		return false;
 	}
 	SteamNetworkPingLocation_t SteamPingLocation;
-	auto Result = SteamNetworkingUtils()->ParsePingLocationString(TCHAR_TO_ANSI(*PingLocationString),SteamPingLocation);
+	auto Result = SteamNetworkingUtils()->ParsePingLocationString(TCHAR_TO_UTF8(*PingLocationString),SteamPingLocation);
 	OutPingLocation = SteamPingLocation;
 	return Result;
 #else
@@ -166,13 +166,13 @@ int32 USIK_NetworkingUtilsLibrary::GetPOPList(int32 ListSize, TArray<FSIK_SteamN
 	{
 		return -1;
 	}
-	SteamNetworkingPOPID* POPIDList = new SteamNetworkingPOPID[ListSize];
-	auto Result = SteamNetworkingUtils()->GetPOPList(POPIDList,ListSize);
-	for(int i = 0; i < ListSize; i++)
+	TArray<SteamNetworkingPOPID> POPIDList;
+	POPIDList.SetNumZeroed(FMath::Max(ListSize, 0));
+	auto Result = SteamNetworkingUtils()->GetPOPList(POPIDList.GetData(), POPIDList.Num());
+	for(int i = 0; i < Result && i < POPIDList.Num(); i++)
 	{
 		OutPOPIDList.Add(POPIDList[i]);
 	}
-	delete[] POPIDList;
 	return Result;
 #else
 	return -1;

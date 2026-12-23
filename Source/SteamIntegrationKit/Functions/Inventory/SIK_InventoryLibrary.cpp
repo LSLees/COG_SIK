@@ -201,6 +201,11 @@ bool USIK_InventoryLibrary::GetEligiblePromoItemDefinitionIDs(FSIK_SteamId Steam
 	}
 	TArray<SteamItemDef_t> ItemDefsSteamFormat;
 	uint32 ItemDefsSteamFormatSize = 0;
+	if(!SteamInventory()->GetEligiblePromoItemDefinitionIDs(SteamID.GetSteamID(), nullptr, &ItemDefsSteamFormatSize))
+	{
+		return false;
+	}
+	ItemDefsSteamFormat.SetNumZeroed(ItemDefsSteamFormatSize);
 	auto Result = SteamInventory()->GetEligiblePromoItemDefinitionIDs(SteamID.GetSteamID(), ItemDefsSteamFormat.GetData(),
 		&ItemDefsSteamFormatSize);
 	for(auto& ItemDefSteam : ItemDefsSteamFormat)
@@ -222,6 +227,11 @@ bool USIK_InventoryLibrary::GetItemDefinitionIDs(TArray<FSIK_SteamItemDef>& Item
 	}
 	TArray<SteamItemDef_t> ItemDefsSteamFormat;
 	uint32 ItemDefsSteamFormatSize = 0;
+	if(!SteamInventory()->GetItemDefinitionIDs(nullptr, &ItemDefsSteamFormatSize))
+	{
+		return false;
+	}
+	ItemDefsSteamFormat.SetNumZeroed(ItemDefsSteamFormatSize);
 	auto Result = SteamInventory()->GetItemDefinitionIDs(ItemDefsSteamFormat.GetData(), &ItemDefsSteamFormatSize);
 	for(auto& ItemDefSteam : ItemDefsSteamFormat)
 	{
@@ -241,11 +251,11 @@ bool USIK_InventoryLibrary::GetItemDefinitionProperty(FSIK_SteamItemDef ItemDef,
 	{
 		return false;
 	}
-	char ValueChar[1024];
+	char ValueChar[1024] = {};
 	uint32 ValueCharSize = 1024;
-	auto Result = SteamInventory()->GetItemDefinitionProperty(ItemDef.GetSteamItemDef(), TCHAR_TO_ANSI(*PropertyName),
+	auto Result = SteamInventory()->GetItemDefinitionProperty(ItemDef.GetSteamItemDef(), TCHAR_TO_UTF8(*PropertyName),
 		ValueChar, &ValueCharSize);
-	Value = ValueChar;
+	Value = UTF8_TO_TCHAR(ValueChar);
 	return Result;
 #else
 	return false;
@@ -347,11 +357,11 @@ bool USIK_InventoryLibrary::GetResultItemProperty(FSIK_SteamInventoryResult Inve
 	{
 		return false;
 	}
-	char ValueChar[1024];
+	char ValueChar[1024] = {};
 	uint32 ValueCharSize = 1024;
 	auto Result = SteamInventory()->GetResultItemProperty(InventoryResult.GetSteamInventoryResult(), ItemIndex,
-		TCHAR_TO_ANSI(*PropertyName), ValueChar, &ValueCharSize);
-	Value = ValueChar;
+		TCHAR_TO_UTF8(*PropertyName), ValueChar, &ValueCharSize);
+	Value = UTF8_TO_TCHAR(ValueChar);
 	return Result;
 #else
 	return false;
@@ -451,8 +461,14 @@ bool USIK_InventoryLibrary::SerializeResult(FSIK_SteamInventoryResult InventoryR
 		return false;
 	}
 	uint32 BufferSize = 0;
+	if(!SteamInventory()->SerializeResult(InventoryResult.GetSteamInventoryResult(), nullptr, &BufferSize))
+	{
+		Buffer.Empty();
+		return false;
+	}
+	Buffer.SetNumZeroed(BufferSize);
 	auto Result = SteamInventory()->SerializeResult(InventoryResult.GetSteamInventoryResult(), Buffer.GetData(), &BufferSize);
-	Buffer.SetNum(BufferSize);
+	Buffer.SetNum(Result ? BufferSize : 0);
 	return Result;
 #else
 	return false;
@@ -533,7 +549,7 @@ bool USIK_InventoryLibrary::RemoveProperty(FSIK_SteamInventoryUpdateHandle Updat
 		return false;
 	}
 	return SteamInventory()->RemoveProperty(UpdateHandle.GetSteamInventoryUpdateHandle(),
-	ItemInstance.GetSteamItemInstanceID(), TCHAR_TO_ANSI(*PropertyName));
+	ItemInstance.GetSteamItemInstanceID(), TCHAR_TO_UTF8(*PropertyName));
 #else
 	return false;
 #endif
@@ -548,7 +564,7 @@ bool USIK_InventoryLibrary::SetProperty(FSIK_SteamInventoryUpdateHandle UpdateHa
 		return false;
 	}
 	return SteamInventory()->SetProperty(UpdateHandle.GetSteamInventoryUpdateHandle(),
-		ItemInstance.GetSteamItemInstanceID(), TCHAR_TO_ANSI(*PropertyName), TCHAR_TO_ANSI(*Value));
+		ItemInstance.GetSteamItemInstanceID(), TCHAR_TO_UTF8(*PropertyName), TCHAR_TO_UTF8(*Value));
 #else
 	return false;
 #endif

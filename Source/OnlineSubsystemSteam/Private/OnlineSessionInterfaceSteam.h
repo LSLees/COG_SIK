@@ -394,7 +394,15 @@ PACKAGE_SCOPE:
 	void LeftLobby(const FUniqueNetIdSteam& LobbyId)
 	{
 		FScopeLock ScopeLock(&JoinedLobbyLock);
-		JoinedLobbyList.RemoveSingleSwap(LobbyId.AsShared());
+		// Compare the ids themselves; comparing shared refs only matches the same instance.
+		for (int32 LobbyIdx = 0; LobbyIdx < JoinedLobbyList.Num(); LobbyIdx++)
+		{
+			if (*JoinedLobbyList[LobbyIdx] == LobbyId)
+			{
+				JoinedLobbyList.RemoveAt(LobbyIdx);
+				return;
+			}
+		}
 	}
 
 	/**
@@ -407,7 +415,14 @@ PACKAGE_SCOPE:
 	bool IsMemberOfLobby(const FUniqueNetIdSteam& LobbyId)
 	{
 		FScopeLock ScopeLock(&JoinedLobbyLock);
-		return JoinedLobbyList.Find(LobbyId.AsShared()) != INDEX_NONE;
+		for (const FUniqueNetIdSteamRef& JoinedLobbyId : JoinedLobbyList)
+		{
+			if (*JoinedLobbyId == LobbyId)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

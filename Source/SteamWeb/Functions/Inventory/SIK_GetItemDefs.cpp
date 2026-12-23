@@ -29,20 +29,15 @@ void USIK_GetItemDefs::Activate()
     JsonObject->SetStringField(TEXT("modifiedsince"), Var_ModifiedSince);
     for (int i = 0; i < Var_ItemDefIds.Num(); i++)
     {
-        JsonObject->SetNumberField(FString::Printf(TEXT("itemdefids[%d]"), i), Var_ItemDefIds[i]);
+        JsonObject->SetStringField(FString::Printf(TEXT("itemdefids[%d]"), i), LexToString(Var_ItemDefIds[i]));
     }
     for (int i = 0; i < Var_WorkshopIds.Num(); i++)
     {
-        JsonObject->SetNumberField(FString::Printf(TEXT("workshopids[%d]"), i), Var_WorkshopIds[i]);
+        JsonObject->SetStringField(FString::Printf(TEXT("workshopids[%d]"), i), LexToString(Var_WorkshopIds[i]));
     }
     if (Var_CacheMaxAgeSeconds != -1)
     {
         JsonObject->SetNumberField(TEXT("cache_max_age_seconds"), Var_CacheMaxAgeSeconds);
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetItemDefs::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

@@ -11,7 +11,7 @@ FSIK_ScreenshotHandle USIK_ScreenshotsLibrary::AddScreenshotToLibrary(FString Fi
 	{
 		return FSIK_ScreenshotHandle();
 	}
-	return SteamScreenshots()->AddScreenshotToLibrary(TCHAR_TO_ANSI(*FileName), TCHAR_TO_ANSI(*ThumbnailFileName), Width, Height);
+	return SteamScreenshots()->AddScreenshotToLibrary(TCHAR_TO_UTF8(*FileName), TCHAR_TO_UTF8(*ThumbnailFileName), Width, Height);
 #else
 	return FSIK_ScreenshotHandle();
 #endif
@@ -25,7 +25,7 @@ FSIK_ScreenshotHandle USIK_ScreenshotsLibrary::AddVRScreenshotToLibrary(TEnumAsB
 	{
 		return FSIK_ScreenshotHandle();
 	}
-	return SteamScreenshots()->AddVRScreenshotToLibrary(static_cast<EVRScreenshotType>(Type.GetValue()), TCHAR_TO_ANSI(*FileName), TCHAR_TO_ANSI(*VR_Filename));
+	return SteamScreenshots()->AddVRScreenshotToLibrary(static_cast<EVRScreenshotType>(Type.GetValue()), TCHAR_TO_UTF8(*FileName), TCHAR_TO_UTF8(*VR_Filename));
 #else
 	return FSIK_ScreenshotHandle();
 #endif
@@ -62,7 +62,7 @@ bool USIK_ScreenshotsLibrary::SetLocation(FSIK_ScreenshotHandle Handle, FString 
 	{
 		return false;
 	}
-	return SteamScreenshots()->SetLocation(Handle.GetScreenshotHandle(), TCHAR_TO_ANSI(*Location));
+	return SteamScreenshots()->SetLocation(Handle.GetScreenshotHandle(), TCHAR_TO_UTF8(*Location));
 #else
 	return false;
 #endif

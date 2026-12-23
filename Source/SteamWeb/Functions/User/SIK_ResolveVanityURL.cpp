@@ -22,4 +22,10 @@ void USIK_ResolveVanityURL::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
+    JsonObject->SetStringField(TEXT("vanityurl"), Var_VanityUrl);
+    if (Var_UrlType != -1)
+    {
+        JsonObject->SetNumberField(TEXT("url_type"), Var_UrlType);
+    }
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

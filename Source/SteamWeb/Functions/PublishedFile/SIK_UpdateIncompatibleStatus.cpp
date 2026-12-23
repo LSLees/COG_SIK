@@ -23,13 +23,8 @@ void USIK_UpdateIncompatibleStatus::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("publishedfileid"), Var_PublishedFileId);
+    JsonObject->SetStringField(TEXT("publishedfileid"), LexToString(Var_PublishedFileId));
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetBoolField(TEXT("incompatible"), Var_Incompatible);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-	Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_UpdateIncompatibleStatus::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

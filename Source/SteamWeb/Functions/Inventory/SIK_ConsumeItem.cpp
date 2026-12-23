@@ -26,14 +26,9 @@ void USIK_ConsumeItem::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("itemid"), Var_ItemId);
+    JsonObject->SetStringField(TEXT("itemid"), LexToString(Var_ItemId));
     JsonObject->SetStringField(TEXT("quantity"), Var_Quantity);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
-    JsonObject->SetNumberField(TEXT("requestid"), Var_RequestId);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_ConsumeItem::OnResponseReceived);
-    Request->ProcessRequest();
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
+    JsonObject->SetStringField(TEXT("requestid"), LexToString(Var_RequestId));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

@@ -26,13 +26,8 @@ void USIK_PostGameDataFrame::Activate()
 	TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
 	JsonObject->SetStringField(TEXT("key"), Var_Key);
 	JsonObject->SetNumberField(TEXT("appid"), Var_AppID);
-	JsonObject->SetNumberField(TEXT("steamid"), Var_SteamID);
-	JsonObject->SetNumberField(TEXT("broadcast_id"), Var_BroadcastId);
+	JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamID));
+	JsonObject->SetStringField(TEXT("broadcast_id"), LexToString(Var_BroadcastId));
 	JsonObject->SetStringField(TEXT("frame_data"), Var_FrameData);
-	FString OutputString;
-	TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&OutputString);
-	FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *OutputString));
-	Request->OnProcessRequestComplete().BindUObject(this, &USIK_PostGameDataFrame::OnResponseReceived);
-	Request->ProcessRequest();
+	SendRequest(Request, JsonObject.ToSharedRef());
 }

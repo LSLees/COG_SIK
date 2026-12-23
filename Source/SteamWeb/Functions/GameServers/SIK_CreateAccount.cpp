@@ -23,10 +23,5 @@ void USIK_CreateAccount::Activate()
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetStringField(TEXT("memo"), Var_Memo);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_CreateAccount::OnResponseReceived);
-    Request->ProcessRequest();    
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

@@ -24,10 +24,5 @@ void USIK_GetPublisherAppOwnershipChanges::Activate()
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetStringField(TEXT("packagerowversion"), Var_PackageRowVersion);
     JsonObject->SetStringField(TEXT("cdkeyrowversion"), Var_CDKeyRowVersion);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetPublisherAppOwnershipChanges::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

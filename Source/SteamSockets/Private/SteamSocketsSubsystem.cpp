@@ -848,8 +848,8 @@ void FSteamSocketsSubsystem::SteamSocketEventHandler(struct SteamNetConnectionSt
 	{
 		// Push this to the netdriver.
 		FSteamSocketInformation* SocketInfo = GetSocketInfo(Message->m_info.m_hListenSocket);
-		USteamSocketsNetDriver* NetDriver = SocketInfo->NetDriver.Get();
-		if (SocketInfo && NetDriver)
+		USteamSocketsNetDriver* NetDriver = SocketInfo ? SocketInfo->NetDriver.Get() : nullptr;
+		if (NetDriver)
 		{
 			NetDriver->OnConnectionCreated(Message->m_info.m_hListenSocket, Message->m_hConn);
 		}
@@ -859,8 +859,8 @@ void FSteamSocketsSubsystem::SteamSocketEventHandler(struct SteamNetConnectionSt
 	{
 		// Connection has been established
 		FSteamSocketInformation* SocketInfo = GetSocketInfo(Message->m_hConn);
-		USteamSocketsNetDriver* NetDriver = SocketInfo->NetDriver.Get();
-		if (SocketInfo && NetDriver)
+		USteamSocketsNetDriver* NetDriver = SocketInfo ? SocketInfo->NetDriver.Get() : nullptr;
+		if (NetDriver)
 		{
 			NetDriver->OnConnectionUpdated(Message->m_hConn, (int32)Message->m_info.m_eState);
 		}

@@ -50,7 +50,7 @@ bool USIK_GameServerLibrary::UpdateUserData(FSIK_SteamId SteamId, const FString&
 	{
 		return false;
 	}
-	return SteamGameServer()->BUpdateUserData(SteamId.GetSteamID(), TCHAR_TO_ANSI(*PlayerName), Score);
+	return SteamGameServer()->BUpdateUserData(SteamId.GetSteamID(), TCHAR_TO_UTF8(*PlayerName), Score);
 #else
 	return false;
 #endif
@@ -109,23 +109,20 @@ TArray<uint8> USIK_GameServerLibrary::GetAuthSessionTicket()
 	{
 		return TArray<uint8>();
 	}
-	void* Ticket = nullptr;
-	int cbMaxTicket = 0;
-	uint32* pcbTicket = nullptr;
-	SteamNetworkingIdentity Identity;
-	Identity.m_eType = ESteamNetworkingIdentityType::k_ESteamNetworkingIdentityType_IPAddress;
-	SteamNetworkingIPAddr IPAddr;
-	IPAddr.SetIPv4(0,0);
-	Identity.SetIPAddr(IPAddr);
-	uint32 TicketSize;
-#if !WITH_ENGINE_STEAM || ENGINE_MINOR_VERSION > 3
-	TicketSize = SteamGameServer()->GetAuthSessionTicket(Ticket, cbMaxTicket, pcbTicket, &Identity);
-#else
-	TicketSize = SteamGameServer()->GetAuthSessionTicket(Ticket, cbMaxTicket, &TicketSize);
-#endif
+	// The return value is the ticket's handle; its length comes back through TicketSize.
 	TArray<uint8> TicketArray;
-	TicketArray.SetNum(TicketSize);
-	FMemory::Memcpy(TicketArray.GetData(), Ticket, TicketSize);
+	TicketArray.SetNumZeroed(1024);
+	uint32 TicketSize = 0;
+#if !WITH_ENGINE_STEAM || ENGINE_MINOR_VERSION > 3
+	const HAuthTicket TicketHandle = SteamGameServer()->GetAuthSessionTicket(TicketArray.GetData(), TicketArray.Num(), &TicketSize, nullptr);
+#else
+	const HAuthTicket TicketHandle = SteamGameServer()->GetAuthSessionTicket(TicketArray.GetData(), TicketArray.Num(), &TicketSize);
+#endif
+	if(TicketHandle == k_HAuthTicketInvalid)
+	{
+		return TArray<uint8>();
+	}
+	TicketArray.SetNum(FMath::Min(static_cast<int32>(TicketSize), TicketArray.Num()));
 	return TicketArray;
 #else
 	return TArray<uint8>();
@@ -176,7 +173,7 @@ void USIK_GameServerLibrary::LogOn(const FString& Token)
 	{
 		return;
 	}
-	SteamGameServer()->LogOn(TCHAR_TO_ANSI(*Token));
+	SteamGameServer()->LogOn(TCHAR_TO_UTF8(*Token));
 #endif
 }
 
@@ -233,7 +230,7 @@ void USIK_GameServerLibrary::SetGameData(const FString& GameData)
 	{
 		return;
 	}
-	SteamGameServer()->SetGameData(TCHAR_TO_ANSI(*GameData));
+	SteamGameServer()->SetGameData(TCHAR_TO_UTF8(*GameData));
 #endif
 }
 
@@ -244,7 +241,7 @@ void USIK_GameServerLibrary::SetGameDescription(const FString& GameDescription)
 	{
 		return;
 	}
-	SteamGameServer()->SetGameDescription(TCHAR_TO_ANSI(*GameDescription));
+	SteamGameServer()->SetGameDescription(TCHAR_TO_UTF8(*GameDescription));
 #endif
 }
 
@@ -255,7 +252,7 @@ void USIK_GameServerLibrary::SetGameTags(const FString& GameTags)
 	{
 		return;
 	}
-	SteamGameServer()->SetGameTags(TCHAR_TO_ANSI(*GameTags));
+	SteamGameServer()->SetGameTags(TCHAR_TO_UTF8(*GameTags));
 #endif
 }
 
@@ -266,7 +263,7 @@ void USIK_GameServerLibrary::SetKeyValue(const FString& Key, const FString& Valu
 	{
 		return;
 	}
-	SteamGameServer()->SetKeyValue(TCHAR_TO_ANSI(*Key), TCHAR_TO_ANSI(*Value));
+	SteamGameServer()->SetKeyValue(TCHAR_TO_UTF8(*Key), TCHAR_TO_UTF8(*Value));
 #endif
 }
 
@@ -277,7 +274,7 @@ void USIK_GameServerLibrary::SetMapName(const FString& MapName)
 	{
 		return;
 	}
-	SteamGameServer()->SetMapName(TCHAR_TO_ANSI(*MapName));
+	SteamGameServer()->SetMapName(TCHAR_TO_UTF8(*MapName));
 #endif
 }
 
@@ -299,7 +296,7 @@ void USIK_GameServerLibrary::SetModDir(const FString& ModDir)
 	{
 		return;
 	}
-	SteamGameServer()->SetModDir(TCHAR_TO_ANSI(*ModDir));
+	SteamGameServer()->SetModDir(TCHAR_TO_UTF8(*ModDir));
 #endif
 }
 
@@ -321,7 +318,7 @@ void USIK_GameServerLibrary::SetProduct(const FString& Product)
 	{
 		return;
 	}
-	SteamGameServer()->SetProduct(TCHAR_TO_ANSI(*Product));
+	SteamGameServer()->SetProduct(TCHAR_TO_UTF8(*Product));
 #endif
 }
 
@@ -332,7 +329,7 @@ void USIK_GameServerLibrary::SetRegion(const FString& Region)
 	{
 		return;
 	}
-	SteamGameServer()->SetRegion(TCHAR_TO_ANSI(*Region));
+	SteamGameServer()->SetRegion(TCHAR_TO_UTF8(*Region));
 #endif
 }
 
@@ -343,7 +340,7 @@ void USIK_GameServerLibrary::SetServerName(const FString& ServerName)
 	{
 		return;
 	}
-	SteamGameServer()->SetServerName(TCHAR_TO_ANSI(*ServerName));
+	SteamGameServer()->SetServerName(TCHAR_TO_UTF8(*ServerName));
 #endif
 }
 
@@ -365,7 +362,7 @@ void USIK_GameServerLibrary::SetSpectatorServerName(const FString& SpectatorServ
 	{
 		return;
 	}
-	SteamGameServer()->SetSpectatorServerName(TCHAR_TO_ANSI(*SpectatorServerName));
+	SteamGameServer()->SetSpectatorServerName(TCHAR_TO_UTF8(*SpectatorServerName));
 #endif
 }
 

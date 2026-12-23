@@ -20,11 +20,6 @@ void USIK_GetDeletedSteamIDs::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("rowversion"), Var_RowVersion);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetDeletedSteamIDs::OnResponseReceived);
-    Request->ProcessRequest();
+    JsonObject->SetStringField(TEXT("rowversion"), LexToString(Var_RowVersion));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

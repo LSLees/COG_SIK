@@ -23,14 +23,9 @@ void USIK_GetServerIPsBySteamID::Activate()
     TArray<TSharedPtr<FJsonValue>> ServerSteamIdsArray;
     for (int64 ServerSteamId : Var_ServerSteamIds)
     {
-        ServerSteamIdsArray.Add(MakeShareable(new FJsonValueNumber(ServerSteamId)));
+        ServerSteamIdsArray.Add(MakeShareable(new FJsonValueString(LexToString(ServerSteamId))));
     }
     JsonObject->SetArrayField(TEXT("server_steamids"), ServerSteamIdsArray);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetServerIPsBySteamID::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

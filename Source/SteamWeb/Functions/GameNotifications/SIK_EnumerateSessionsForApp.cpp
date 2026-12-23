@@ -22,19 +22,14 @@ void USIK_EnumerateSessionsForApp::Activate()
     FString URL = FString::Printf(TEXT("%s/IGameNotificationsService/EnumerateSessionsForApp/v1/"), *APIEndpoint);
     TSharedRef<IHttpRequest> Request = FHttpModule::Get().CreateRequest();
     Request->SetURL(URL);
-    Request->SetVerb("POST");
+    Request->SetVerb("GET");
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     JsonObject->SetBoolField(TEXT("include_all_user_messages"), Var_IncludeAllUserMessages);
     JsonObject->SetBoolField(TEXT("include_auth_user_message"), Var_IncludeAuthUserMessage);
     JsonObject->SetStringField(TEXT("language"), Var_Language);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_EnumerateSessionsForApp::OnResponseReceived);
-    Request->ProcessRequest();    
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

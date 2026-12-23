@@ -24,10 +24,5 @@ void USIK_ResetLeaderboard::Activate()
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetNumberField(TEXT("leaderboardid"), Var_LeaderboardId);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_ResetLeaderboard::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

@@ -26,10 +26,5 @@ void USIK_GetSessionDetailsForApp::Activate()
     JsonObject->SetStringField(TEXT("sessions"), Var_Sessions);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetStringField(TEXT("language"), Var_Language);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetSessionDetailsForApp::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

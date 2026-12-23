@@ -24,11 +24,6 @@ void USIK_RemovePlayerGameBan::Activate()
 	TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
 	JsonObject->SetStringField(TEXT("key"), Var_Key);
 	JsonObject->SetNumberField(TEXT("appid"), Var_AppID);
-	JsonObject->SetNumberField(TEXT("steamid"), Var_SteamID);
-	FString Content;
-	TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-	FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-	Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-	Request->OnProcessRequestComplete().BindUObject(this, &USIK_RemovePlayerGameBan::OnResponseReceived);
-	Request->ProcessRequest();
+	JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamID));
+	SendRequest(Request, JsonObject.ToSharedRef());
 }

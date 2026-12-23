@@ -19,7 +19,16 @@ USIK_FileReadAsync_AsyncFunction* USIK_FileReadAsync_AsyncFunction::FileReadAsyn
 void USIK_FileReadAsync_AsyncFunction::OnFileReadAsync(RemoteStorageFileReadAsyncComplete_t* RemoteStorageFileReadAsyncComplete, bool bIOFailure)
 {
 	auto Param = *RemoteStorageFileReadAsyncComplete;
-	AsyncTask(ENamedThreads::GameThread, [this, Param, bIOFailure]()
+	TArray<uint8> FileData;
+	if(!bIOFailure && Param.m_eResult == k_EResultOK && SteamRemoteStorage())
+	{
+		FileData.SetNumZeroed(Param.m_cubRead);
+		if(!SteamRemoteStorage()->FileReadAsyncComplete(Param.m_hFileReadAsync, FileData.GetData(), Param.m_cubRead))
+		{
+			FileData.Empty();
+		}
+	}
+	AsyncTask(ENamedThreads::GameThread, [this, Param, bIOFailure, FileData]()
 	{
 		if(bIOFailure)
 		{
@@ -29,13 +38,7 @@ void USIK_FileReadAsync_AsyncFunction::OnFileReadAsync(RemoteStorageFileReadAsyn
 		{
 			TEnumAsByte<ESIK_Result> Result = static_cast<ESIK_Result>(Param.m_eResult);
 			int32 nOffset = Param.m_nOffset;
-			int32 nBytesRead = Param.m_cubRead;
-			auto Var_pData = new uint8[nBytesRead];
-			if(Result == ESIK_Result::ResultOK)
-			{
-				SteamRemoteStorage()->FileReadAsyncComplete(Param.m_hFileReadAsync, Var_pData, nBytesRead);
-			}
-			OnSuccess.Broadcast(Result, nOffset, nBytesRead, {Var_pData, nBytesRead});
+			OnSuccess.Broadcast(Result, nOffset, FileData.Num(), FileData);
 		}
 	});
 	SetReadyToDestroy();

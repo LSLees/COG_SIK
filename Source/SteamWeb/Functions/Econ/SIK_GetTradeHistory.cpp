@@ -31,16 +31,11 @@ void USIK_GetTradeHistory::Activate()
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("max_trades"), Var_MaxTrades);
     JsonObject->SetNumberField(TEXT("start_after_time"), Var_StartAfterTime);
-    JsonObject->SetNumberField(TEXT("start_after_tradeid"), Var_StartAfterTradeId);
+    JsonObject->SetStringField(TEXT("start_after_tradeid"), LexToString(Var_StartAfterTradeId));
     JsonObject->SetBoolField(TEXT("navigating_back"), Var_bNavigatingBack);
     JsonObject->SetBoolField(TEXT("get_descriptions"), Var_bGetDescriptions);
     JsonObject->SetStringField(TEXT("language"), Var_Language);
     JsonObject->SetBoolField(TEXT("include_failed"), Var_bIncludeFailed);
     JsonObject->SetBoolField(TEXT("include_total"), Var_bIncludeTotal);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetTradeHistory::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

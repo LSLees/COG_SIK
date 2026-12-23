@@ -8,7 +8,7 @@ void USIK_FriendsLibrary::ActivateGameOverlay(const FString& DialogToOpen)
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamFriends() != nullptr)
 	{
-		SteamFriends()->ActivateGameOverlay(TCHAR_TO_ANSI(*DialogToOpen));
+		SteamFriends()->ActivateGameOverlay(TCHAR_TO_UTF8(*DialogToOpen));
 	}
 #endif
 }
@@ -42,7 +42,7 @@ void USIK_FriendsLibrary::ActivateGameOverlayToUser(const FString& Dialog, int64
 	{
 		CSteamID SteamId;
 		SteamId.SetFromUint64(SteamIdUser);
-		SteamFriends()->ActivateGameOverlayToUser(TCHAR_TO_ANSI(*Dialog), SteamId);
+		SteamFriends()->ActivateGameOverlayToUser(TCHAR_TO_UTF8(*Dialog), SteamId);
 	}
 #endif
 }
@@ -52,7 +52,7 @@ void USIK_FriendsLibrary::ActivateGameOverlayToWebPage(const FString& URL, bool 
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamFriends() != nullptr)
 	{
-		SteamFriends()->ActivateGameOverlayToWebPage(TCHAR_TO_ANSI(*URL), bUseModal ? k_EActivateGameOverlayToWebPageMode_Modal : k_EActivateGameOverlayToWebPageMode_Default);
+		SteamFriends()->ActivateGameOverlayToWebPage(TCHAR_TO_UTF8(*URL), bUseModal ? k_EActivateGameOverlayToWebPageMode_Modal : k_EActivateGameOverlayToWebPageMode_Default);
 	}
 #endif
 }
@@ -232,7 +232,7 @@ FString USIK_FriendsLibrary::GetClanTag(FSIK_SteamId SteamIdClan)
 	if(SteamFriends() != nullptr)
 	{
 		CSteamID SteamId = SteamIdClan.GetSteamID();
-		return SteamFriends()->GetClanTag(SteamId);
+		return UTF8_TO_TCHAR(SteamFriends()->GetClanTag(SteamId));
 	}
 	return FString();
 #else
@@ -388,12 +388,11 @@ int32 USIK_FriendsLibrary::GetFriendMessage(FSIK_SteamId SteamIdFriend, int32 Me
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamFriends() != nullptr)
 	{
-		void *pText;
-		int32 nSize = 0;
-		EChatEntryType ChatEntryTypeV;
-		int32 Val = SteamFriends()->GetFriendMessage(SteamIdFriend.GetSteamID(), MessageIndex, &pText, nSize, &ChatEntryTypeV);
-		Text.SetNum(nSize);
-		FMemory::Memcpy(Text.GetData(), pText, nSize);
+		// Steam copies the message into this buffer and returns the number of bytes it wrote.
+		Text.SetNumZeroed(8192);
+		EChatEntryType ChatEntryTypeV = k_EChatEntryTypeInvalid;
+		int32 Val = SteamFriends()->GetFriendMessage(SteamIdFriend.GetSteamID(), MessageIndex, Text.GetData(), Text.Num(), &ChatEntryTypeV);
+		Text.SetNum(FMath::Clamp(Val, 0, Text.Num()));
 		ChatEntryType = FString::Printf(TEXT("%d"), ChatEntryTypeV);
 		return Val;
 	}
@@ -460,7 +459,7 @@ FString USIK_FriendsLibrary::GetFriendRichPresence(FSIK_SteamId SteamIdFriend, c
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamFriends() != nullptr)
 	{
-		return UTF8_TO_TCHAR(SteamFriends()->GetFriendRichPresence(SteamIdFriend.GetSteamID(), TCHAR_TO_ANSI(*Key)));
+		return UTF8_TO_TCHAR(SteamFriends()->GetFriendRichPresence(SteamIdFriend.GetSteamID(), TCHAR_TO_UTF8(*Key)));
 	}
 	return FString();
 #else
@@ -540,11 +539,20 @@ TArray<FSIK_SteamId> USIK_FriendsLibrary::GetFriendsGroupMembersList(FSIK_Friend
 	{
 		int32 nCount = SteamFriends()->GetFriendsGroupMembersCount(FriendsGroupID.GetFriendsGroupID());
 		TArray<FSIK_SteamId> FriendsList;
-		CSteamID SteamId1[50];
-		SteamFriends()->GetFriendsGroupMembersList(FriendsGroupID.GetFriendsGroupID(), SteamId1, MembersCount);
-		for (int32 i = 0; i < nCount; i++)
+		if (MembersCount > 0)
 		{
-			FriendsList.Add(FSIK_SteamId(SteamId1[i].ConvertToUint64()));
+			nCount = FMath::Min(nCount, MembersCount);
+		}
+		if (nCount <= 0)
+		{
+			return FriendsList;
+		}
+		TArray<CSteamID> Members;
+		Members.SetNum(nCount);
+		SteamFriends()->GetFriendsGroupMembersList(FriendsGroupID.GetFriendsGroupID(), Members.GetData(), Members.Num());
+		for (const CSteamID& Member : Members)
+		{
+			FriendsList.Add(FSIK_SteamId(Member.ConvertToUint64()));
 		}
 		return FriendsList;
 	}
@@ -559,7 +567,7 @@ FString USIK_FriendsLibrary::GetFriendsGroupName(FSIK_FriendsGroupID FriendsGrou
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamFriends() != nullptr)
 	{
-		return SteamFriends()->GetFriendsGroupName(FriendsGroupID.GetFriendsGroupID());
+		return UTF8_TO_TCHAR(SteamFriends()->GetFriendsGroupName(FriendsGroupID.GetFriendsGroupID()));
 	}
 	return FString();
 #else
@@ -751,7 +759,7 @@ bool USIK_FriendsLibrary::InviteUserToGame(FSIK_SteamId SteamIdFriend, const FSt
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamFriends() != nullptr)
 	{
-		return SteamFriends()->InviteUserToGame(SteamIdFriend.GetSteamID(), TCHAR_TO_ANSI(*ConnectString));
+		return SteamFriends()->InviteUserToGame(SteamIdFriend.GetSteamID(), TCHAR_TO_UTF8(*ConnectString));
 	}
 	return false;
 #else
@@ -862,7 +870,7 @@ bool USIK_FriendsLibrary::ReplyToFriendMessage(FSIK_SteamId SteamIdFriend, const
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamFriends() != nullptr)
 	{
-		return SteamFriends()->ReplyToFriendMessage(SteamIdFriend.GetSteamID(), TCHAR_TO_ANSI(*Text));
+		return SteamFriends()->ReplyToFriendMessage(SteamIdFriend.GetSteamID(), TCHAR_TO_UTF8(*Text));
 	}
 	return false;
 #else
@@ -900,7 +908,7 @@ bool USIK_FriendsLibrary::SendClanChatMessage(FSIK_SteamId SteamIdClanChat, cons
 	if(SteamFriends() != nullptr)
 	{
 		CSteamID SteamId = SteamIdClanChat.GetSteamID();
-		return SteamFriends()->SendClanChatMessage(SteamId, TCHAR_TO_ANSI(*Text));
+		return SteamFriends()->SendClanChatMessage(SteamId, TCHAR_TO_UTF8(*Text));
 	}
 	return false;
 #else
@@ -944,7 +952,7 @@ bool USIK_FriendsLibrary::SetRichPresence(const FString& Key, const FString& Val
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamFriends() != nullptr)
 	{
-		return SteamFriends()->SetRichPresence(TCHAR_TO_ANSI(*Key), TCHAR_TO_ANSI(*Value));
+		return SteamFriends()->SetRichPresence(TCHAR_TO_UTF8(*Key), TCHAR_TO_UTF8(*Value));
 	}
 	return false;
 #else
@@ -979,7 +987,7 @@ FString USIK_FriendsLibrary::GetProfileItemPropertyString(FSIK_SteamId SteamIdUs
 #else
 	if(SteamFriends() != nullptr)
 	{
-		return SteamFriends()->GetProfileItemPropertyString(SteamIdUser.GetSteamID(), static_cast<ECommunityProfileItemType>(ItemType.GetValue()), static_cast<ECommunityProfileItemProperty>(Property.GetValue()));
+		return UTF8_TO_TCHAR(SteamFriends()->GetProfileItemPropertyString(SteamIdUser.GetSteamID(), static_cast<ECommunityProfileItemType>(ItemType.GetValue()), static_cast<ECommunityProfileItemProperty>(Property.GetValue())));
 	}
 	return FString();
 #endif

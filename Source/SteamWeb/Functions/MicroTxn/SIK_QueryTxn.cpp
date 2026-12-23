@@ -20,7 +20,7 @@ void USIK_QueryTxn::Activate()
     FString URL = FString::Printf(TEXT("%s/%s/QueryTxn/v3/"), *APIEndpoint, Var_bUseSandBox ? TEXT("ISteamMicroTxnSandbox") : TEXT("ISteamMicroTxn"));
     TSharedRef<IHttpRequest> Request = FHttpModule::Get().CreateRequest();
     Request->SetURL(URL);
-    Request->SetVerb("POST");
+    Request->SetVerb("GET");
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
@@ -33,10 +33,5 @@ void USIK_QueryTxn::Activate()
     {
         JsonObject->SetStringField(TEXT("transid"), FString::Printf(TEXT("%lld"), Var_TransId));
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_QueryTxn::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

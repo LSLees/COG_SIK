@@ -25,15 +25,10 @@ void USIK_SetUserStatsForGame::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetNumberField(TEXT("count"), Var_Count);
     JsonObject->SetStringField(TEXT("name[0]"), Var_Name0);
     JsonObject->SetNumberField(TEXT("value[0]"), Var_Value0);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_SetUserStatsForGame::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

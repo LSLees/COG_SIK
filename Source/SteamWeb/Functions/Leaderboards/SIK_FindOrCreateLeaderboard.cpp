@@ -41,10 +41,5 @@ void USIK_FindOrCreateLeaderboard::Activate()
     JsonObject->SetBoolField(TEXT("createifnotfound"), Var_CreateIfNotFound);
     JsonObject->SetBoolField(TEXT("onlytrustedwrites"), Var_OnlyTrustedWrites);
     JsonObject->SetBoolField(TEXT("onlyfriendsreads"), Var_OnlyFriendsReads);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_FindOrCreateLeaderboard::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

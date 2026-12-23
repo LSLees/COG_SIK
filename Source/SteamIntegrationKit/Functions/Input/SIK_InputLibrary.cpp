@@ -71,7 +71,7 @@ FSIK_InputActionSetHandle USIK_InputLibrary::GetActionSetHandle(FString ActionSe
 	{
 		return FSIK_InputActionSetHandle();
 	}
-	return FSIK_InputActionSetHandle(SteamInput()->GetActionSetHandle(TCHAR_TO_ANSI(*ActionSetName)));
+	return FSIK_InputActionSetHandle(SteamInput()->GetActionSetHandle(TCHAR_TO_UTF8(*ActionSetName)));
 #else
 	return FSIK_InputActionSetHandle();
 #endif
@@ -98,7 +98,7 @@ FSIK_InputAnalogActionHandle USIK_InputLibrary::GetAnalogActionHandle(FString An
 	{
 		return FSIK_InputAnalogActionHandle();
 	}
-	return FSIK_InputAnalogActionHandle(SteamInput()->GetAnalogActionHandle(TCHAR_TO_ANSI(*AnalogActionName)));
+	return FSIK_InputAnalogActionHandle(SteamInput()->GetAnalogActionHandle(TCHAR_TO_UTF8(*AnalogActionName)));
 #else
 	return FSIK_InputAnalogActionHandle();
 #endif
@@ -126,19 +126,19 @@ int64 USIK_InputLibrary::GetAnalogActionOrigins(FSIK_InputHandle InputHandle, FS
 	auto Result = SteamInput()->GetAnalogActionOrigins(InputHandle.Result, ActionSetHandle.Result, AnalogActionHandle.Result, LocalOrigins.GetData());
 	
 	// Debug logging to see what Steam is actually returning - Will be removed in future when we are sure it is working
-	UE_LOG(LogTemp, Warning, TEXT("[SIK] GetAnalogActionOrigins: Result count = %d, InputHandle = %llu, ActionSetHandle = %llu, AnalogActionHandle = %llu"), 
+	UE_LOG(LogTemp, Verbose, TEXT("[SIK] GetAnalogActionOrigins: Result count = %d, InputHandle = %llu, ActionSetHandle = %llu, AnalogActionHandle = %llu"), 
 		Result, InputHandle.Result, ActionSetHandle.Result, AnalogActionHandle.Result);
 	
 	// Only process the valid origins returned by Steam (Result contains the count)
 	for(int32 i = 0; i < Result && i < LocalOrigins.Num(); i++)
 	{
 		// Debug logging for each origin
-		UE_LOG(LogTemp, Warning, TEXT("[SIK] GetAnalogActionOrigins: Origin[%d] = %d (raw Steam value)"), i, (int32)LocalOrigins[i]);
+		UE_LOG(LogTemp, Verbose, TEXT("[SIK] GetAnalogActionOrigins: Origin[%d] = %d (raw Steam value)"), i, (int32)LocalOrigins[i]);
 		
 		if(LocalOrigins[i] != k_EInputActionOrigin_None)
 		{
 			ESIK_InputActionOrigin ConvertedOrigin = static_cast<ESIK_InputActionOrigin>(LocalOrigins[i]);
-			UE_LOG(LogTemp, Warning, TEXT("[SIK] GetAnalogActionOrigins: Adding origin[%d] = %d (converted to ESIK enum)"), i, (int32)ConvertedOrigin);
+			UE_LOG(LogTemp, Verbose, TEXT("[SIK] GetAnalogActionOrigins: Adding origin[%d] = %d (converted to ESIK enum)"), i, (int32)ConvertedOrigin);
 			OriginsOut.Add(ConvertedOrigin);
 		}
 	}
@@ -215,7 +215,7 @@ FSIK_InputDigitalActionHandle USIK_InputLibrary::GetDigitalActionHandle(FString 
 	{
 		return FSIK_InputDigitalActionHandle();
 	}
-	return SteamInput()->GetDigitalActionHandle(TCHAR_TO_ANSI(*DigitalActionName));
+	return SteamInput()->GetDigitalActionHandle(TCHAR_TO_UTF8(*DigitalActionName));
 #else
 	return FSIK_InputDigitalActionHandle();
 #endif
@@ -241,7 +241,7 @@ FString USIK_InputLibrary::GetGlyphForActionOrigin(TEnumAsByte<ESIK_InputActionO
 	{
 		return FString();
 	}
-	return TCHAR_TO_UTF8(SteamInput()->GetGlyphForActionOrigin_Legacy(static_cast<EInputActionOrigin>(Origin.GetValue())));
+	return UTF8_TO_TCHAR(SteamInput()->GetGlyphForActionOrigin_Legacy(static_cast<EInputActionOrigin>(Origin.GetValue())));
 #else
 	return FString();
 #endif
@@ -280,7 +280,7 @@ FString USIK_InputLibrary::GetStringForActionOrigin(TEnumAsByte<ESIK_InputAction
 	{
 		return FString();
 	}
-	return SteamInput()->GetStringForActionOrigin(static_cast<EInputActionOrigin>(Origin.GetValue()));
+	return UTF8_TO_TCHAR(SteamInput()->GetStringForActionOrigin(static_cast<EInputActionOrigin>(Origin.GetValue())));
 #else
 	return FString();
 #endif
@@ -505,7 +505,7 @@ int64 USIK_InputLibrary::GetDigitalActionOrigins(FSIK_InputHandle InputHandle,
 	auto Result = SteamInput()->GetDigitalActionOrigins(InputHandle.Result, ActionSetHandle.Result, DigitalActionHandle.Result, LocalOrigins.GetData());
 	
 	// Debug logging to see what Steam is actually returning
-	UE_LOG(LogTemp, Warning, TEXT("[SIK] GetDigitalActionOrigins: Result count = %d, InputHandle = %llu, ActionSetHandle = %llu, DigitalActionHandle = %llu"), 
+	UE_LOG(LogTemp, Verbose, TEXT("[SIK] GetDigitalActionOrigins: Result count = %d, InputHandle = %llu, ActionSetHandle = %llu, DigitalActionHandle = %llu"), 
 		Result, InputHandle.Result, ActionSetHandle.Result, DigitalActionHandle.Result);
 	
 	// Only process the valid origins returned by Steam (Result contains the count)
@@ -513,13 +513,13 @@ int64 USIK_InputLibrary::GetDigitalActionOrigins(FSIK_InputHandle InputHandle,
 	for(int32 i = 0; i < Result && i < LocalOrigins.Num(); i++)
 	{
 		// Debug logging for each origin
-		UE_LOG(LogTemp, Warning, TEXT("[SIK] GetDigitalActionOrigins: Origin[%d] = %d (raw Steam value)"), i, (int32)LocalOrigins[i]);
+		UE_LOG(LogTemp, Verbose, TEXT("[SIK] GetDigitalActionOrigins: Origin[%d] = %d (raw Steam value)"), i, (int32)LocalOrigins[i]);
 		
 		// Only add non-None origins
 		if(LocalOrigins[i] != k_EInputActionOrigin_None)
 		{
 			ESIK_InputActionOrigin ConvertedOrigin = static_cast<ESIK_InputActionOrigin>(LocalOrigins[i]);
-			UE_LOG(LogTemp, Warning, TEXT("[SIK] GetDigitalActionOrigins: Adding origin[%d] = %d (converted to ESIK enum)"), i, (int32)ConvertedOrigin);
+			UE_LOG(LogTemp, Verbose, TEXT("[SIK] GetDigitalActionOrigins: Adding origin[%d] = %d (converted to ESIK enum)"), i, (int32)ConvertedOrigin);
 			OriginsOut.Add(ConvertedOrigin);
 		}
 	}

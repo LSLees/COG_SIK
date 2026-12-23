@@ -24,14 +24,9 @@ void USIK_GetOwnedGames::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     JsonObject->SetBoolField(TEXT("include_appinfo"), Var_IncludeAppInfo);
     JsonObject->SetBoolField(TEXT("include_played_free_games"), Var_IncludePlayedFreeGames);
     JsonObject->SetNumberField(TEXT("appids_filter"), Var_AppIdsFilter);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetOwnedGames::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

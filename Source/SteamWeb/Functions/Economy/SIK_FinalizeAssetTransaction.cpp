@@ -25,13 +25,8 @@ void USIK_FinalizeAssetTransaction::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     JsonObject->SetStringField(TEXT("txnid"), Var_TxnId);
     JsonObject->SetStringField(TEXT("language"), Var_Language);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_FinalizeAssetTransaction::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

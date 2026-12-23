@@ -17,8 +17,8 @@ USIK_StartPurchase_AsyncFunction* USIK_StartPurchase_AsyncFunction::StartPurchas
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 void USIK_StartPurchase_AsyncFunction::OnStartPurchaseResult(SteamInventoryStartPurchaseResult_t* SteamInventoryStartPurchaseResult, bool bIOFailure)
 {
-	auto *RefData = SteamInventoryStartPurchaseResult;
-	AsyncTask(ENamedThreads::GameThread, [this, RefData, bIOFailure]()
+	auto Param = *SteamInventoryStartPurchaseResult;
+	AsyncTask(ENamedThreads::GameThread, [this, Param, bIOFailure]()
 	{
 		if(bIOFailure)
 		{
@@ -26,8 +26,8 @@ void USIK_StartPurchase_AsyncFunction::OnStartPurchaseResult(SteamInventoryStart
 		}
 		else
 		{
-			TEnumAsByte<ESIK_Result> Result = static_cast<ESIK_Result>(RefData->m_result);
-			OnSuccess.Broadcast(Result, RefData->m_ulOrderID, RefData->m_ulTransID);
+			TEnumAsByte<ESIK_Result> Result = static_cast<ESIK_Result>(Param.m_result);
+			OnSuccess.Broadcast(Result, Param.m_ulOrderID, Param.m_ulTransID);
 		}
 	});
 	SetReadyToDestroy();
@@ -46,14 +46,21 @@ void USIK_StartPurchase_AsyncFunction::Activate()
 		MarkAsGarbage();
 		return;
 	}
-	SteamItemDef_t* ItemDefs = new SteamItemDef_t[Items.Num()];
-	uint32* Quantities = new uint32[Items.Num()];
+	if(Items.Num() == 0 || Items.Num() != Quantity.Num())
+	{
+		OnFailure.Broadcast(ESIK_Result::ResultInvalidParam, 0, 0);
+		SetReadyToDestroy();
+		MarkAsGarbage();
+		return;
+	}
+	TArray<SteamItemDef_t> ItemDefs;
+	TArray<uint32> Quantities;
 	for(int i = 0; i < Items.Num(); i++)
 	{
-		ItemDefs[i] = Items[i].GetSteamItemDef();
-		Quantities[i] = Quantity[i];
+		ItemDefs.Add(Items[i].GetSteamItemDef());
+		Quantities.Add(Quantity[i]);
 	}
-	CallbackHandle = SteamInventory()->StartPurchase(ItemDefs, Quantities, Items.Num());
+	CallbackHandle = SteamInventory()->StartPurchase(ItemDefs.GetData(), Quantities.GetData(), ItemDefs.Num());
 	if(CallbackHandle == k_uAPICallInvalid)
 	{
 		OnFailure.Broadcast(ESIK_Result::ResultFail, 0, 0);

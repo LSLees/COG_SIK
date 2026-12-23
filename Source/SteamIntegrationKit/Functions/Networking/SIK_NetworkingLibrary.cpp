@@ -95,11 +95,13 @@ bool USIK_NetworkingLibrary::ReadP2PPacket(TArray<uint8>& OutMsg, int32 MsgSize,
 	{
 		return false;
 	}
-	uint32 MsgSize32 = MsgSize;
+	uint32 MsgSize32 = 0;
 	CSteamID SteamIDRemote;
 	TArray<uint8> Msg;
-	Msg.SetNum(MsgSize32);
-	auto Res = SteamNetworking()->ReadP2PPacket(Msg.GetData(), MsgSize32, &MsgSize32, &SteamIDRemote, Channel);
+	Msg.SetNumZeroed(FMath::Max(MsgSize, 0));
+	auto Res = SteamNetworking()->ReadP2PPacket(Msg.GetData(), Msg.Num(), &MsgSize32, &SteamIDRemote, Channel);
+	// Only hand back the bytes that arrived, not the unused end of the buffer.
+	Msg.SetNum(Res ? FMath::Min(static_cast<int32>(MsgSize32), Msg.Num()) : 0);
 	OutMsg = Msg;
 	OutSteamIDRemote = SteamIDRemote;
 	return Res;

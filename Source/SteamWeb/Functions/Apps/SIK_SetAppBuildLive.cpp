@@ -3,7 +3,7 @@
 #include "SIK_SetAppBuildLive.h"
 
 USIK_SetAppBuildLive* USIK_SetAppBuildLive::SetAppBuildLive(const FString& Key, const int32& AppId,
-    const int32& BuildId, const FString& BetaKey, const int32& SteamId, const FString& Description)
+    const int32& BuildId, const FString& BetaKey, const int64& SteamId, const FString& Description)
 {
     USIK_SetAppBuildLive* Node = NewObject<USIK_SetAppBuildLive>();
     Node->Var_Key = Key;
@@ -30,16 +30,11 @@ void USIK_SetAppBuildLive::Activate()
     JsonObject->SetStringField(TEXT("betakey"), Var_BetaKey);
     if (Var_SteamId != -1)
     {
-        JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+        JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     }
     if (!Var_Description.IsEmpty())
     {
         JsonObject->SetStringField(TEXT("description"), Var_Description);
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_SetAppBuildLive::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

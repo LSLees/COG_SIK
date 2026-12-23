@@ -25,15 +25,10 @@ void USIK_RequestVacStatusForUser::Activate()
 	TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
 	JsonObject->SetStringField(TEXT("key"), Var_Key);
 	JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-	JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+	JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
 	if(Var_SessionId != -1)
 	{
-		JsonObject->SetNumberField(TEXT("session_id"), Var_SessionId);
+		JsonObject->SetStringField(TEXT("session_id"), LexToString(Var_SessionId));
 	}
-	FString Content;
-	TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-	FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-	Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-	Request->OnProcessRequestComplete().BindUObject(this, &USIK_RequestVacStatusForUser::OnResponseReceived);
-	Request->ProcessRequest();
+	SendRequest(Request, JsonObject.ToSharedRef());
 }

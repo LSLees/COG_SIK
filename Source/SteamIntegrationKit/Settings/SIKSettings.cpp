@@ -112,7 +112,7 @@ USIKSettings::USIKSettings()
 		UE_LOG(LogTemp, Log, TEXT("Constructor: Raw environment variable check:"));
 		UE_LOG(LogTemp, Log, TEXT("Constructor: SIK_STEAM_USERNAME length: %d"), EnvUsername.Len());
 		UE_LOG(LogTemp, Log, TEXT("Constructor: SIK_STEAM_PASSWORD length: %d"), EnvPassword.Len());
-		UE_LOG(LogTemp, Log, TEXT("Constructor: Loaded Username from environment: '%s'"), *EnvUsername);
+		UE_LOG(LogTemp, Log, TEXT("Constructor: Loaded Username from environment: %s"), EnvUsername.IsEmpty() ? TEXT("(empty)") : TEXT("(set)"));
 		UE_LOG(LogTemp, Log, TEXT("Constructor: Loaded Password from environment: %s"), EnvPassword.IsEmpty() ? TEXT("(empty)") : TEXT("(set)"));
 		
 #if PLATFORM_WINDOWS
@@ -135,7 +135,7 @@ USIKSettings::USIKSettings()
 					if (result == ERROR_SUCCESS)
 					{
 						EnvUsername = FString(Buffer);
-						UE_LOG(LogTemp, Log, TEXT("Constructor: Found Username in registry: '%s'"), *EnvUsername);
+						UE_LOG(LogTemp, Log, TEXT("Constructor: Found Username in registry: %s"), EnvUsername.IsEmpty() ? TEXT("(empty)") : TEXT("(set)"));
 					}
 					else
 					{
@@ -317,7 +317,7 @@ void USIKSettings::PostInitProperties()
 	if (!EnvUsername.IsEmpty())
 	{
 		Username = EnvUsername;
-		UE_LOG(LogTemp, Log, TEXT("PostInitProperties: Loaded Username from environment variable: %s"), *Username);
+		UE_LOG(LogTemp, Log, TEXT("PostInitProperties: Loaded Username from environment variable"));
 	}
 	else
 	{

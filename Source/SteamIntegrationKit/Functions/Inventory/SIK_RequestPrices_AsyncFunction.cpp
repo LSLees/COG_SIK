@@ -15,8 +15,8 @@ USIK_RequestPrices_AsyncFunction* USIK_RequestPrices_AsyncFunction::RequestPrice
 void USIK_RequestPrices_AsyncFunction::OnPricesReceived(
 	SteamInventoryRequestPricesResult_t* SteamInventoryRequestPricesResult, bool bIOFailure)
 {
-	auto *RefData = SteamInventoryRequestPricesResult;
-	AsyncTask(ENamedThreads::GameThread, [this, RefData, bIOFailure]()
+	auto Param = *SteamInventoryRequestPricesResult;
+	AsyncTask(ENamedThreads::GameThread, [this, Param, bIOFailure]()
 	{
 		if(bIOFailure)
 		{
@@ -24,8 +24,8 @@ void USIK_RequestPrices_AsyncFunction::OnPricesReceived(
 		}
 		else
 		{
-			TEnumAsByte<ESIK_Result> Result = static_cast<ESIK_Result>(RefData->m_result);
-			OnSuccess.Broadcast(Result, RefData->m_rgchCurrency);
+			TEnumAsByte<ESIK_Result> Result = static_cast<ESIK_Result>(Param.m_result);
+			OnSuccess.Broadcast(Result, UTF8_TO_TCHAR(Param.m_rgchCurrency));
 		}
 	});
 	SetReadyToDestroy();

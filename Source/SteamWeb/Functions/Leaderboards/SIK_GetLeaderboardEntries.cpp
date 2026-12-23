@@ -32,14 +32,9 @@ void USIK_GetLeaderboardEntries::Activate()
     JsonObject->SetNumberField(TEXT("rangeend"), Var_RangeEnd);
     if(Var_SteamId != -1)
     {
-        JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+        JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     }
     JsonObject->SetNumberField(TEXT("leaderboardid"), Var_LeaderboardId);
     JsonObject->SetStringField(TEXT("datarequest"), Var_DataRequest);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetLeaderboardEntries::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

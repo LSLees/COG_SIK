@@ -47,6 +47,14 @@ public:
 	FSIK_BaseWebApiDelegate OnResponse;
 
 protected:
+	/**
+	 * Sends Params the way the Steam Web API expects them and reports the result through OnResponse.
+	 * The URL, verb and headers must already be set on Request.
+	 *
+	 * GET parameters go in the query string, because Unreal does not send a body with a GET request.
+	 * POST parameters go in a form-encoded body. "Service" interfaces take them as one input_json parameter.
+	 */
+	void SendRequest(const TSharedRef<IHttpRequest>& Request, const TSharedRef<FJsonObject>& Params);
 	void OnResponseReceived(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 	void DestroyAsyncTask();
 	FString APIEndpoint = "https://partner.steam-api.com";

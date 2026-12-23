@@ -25,10 +25,5 @@ void USIK_FinalizeTxn::Activate()
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetStringField(TEXT("orderid"), FString::Printf(TEXT("%lld"), Var_OrderId));
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_FinalizeTxn::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

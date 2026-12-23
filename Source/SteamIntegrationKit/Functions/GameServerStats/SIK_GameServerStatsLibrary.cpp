@@ -11,7 +11,7 @@ bool USIK_GameServerStatsLibrary::ClearUserAchievement(FSIK_SteamId SteamId, FSt
 	{
 		return false;
 	}
-	return SteamGameServerStats()->ClearUserAchievement(SteamId.GetSteamID(), TCHAR_TO_ANSI(*AchievementName));
+	return SteamGameServerStats()->ClearUserAchievement(SteamId.GetSteamID(), TCHAR_TO_UTF8(*AchievementName));
 #else
 	return false;
 #endif
@@ -24,7 +24,7 @@ bool USIK_GameServerStatsLibrary::GetUserAchievement(FSIK_SteamId SteamId, FStri
 	{
 		return false;
 	}
-	return SteamGameServerStats()->GetUserAchievement(SteamId.GetSteamID(), TCHAR_TO_ANSI(*AchievementName), &bAchieved);
+	return SteamGameServerStats()->GetUserAchievement(SteamId.GetSteamID(), TCHAR_TO_UTF8(*AchievementName), &bAchieved);
 #else
 	return false;
 #endif
@@ -37,7 +37,7 @@ bool USIK_GameServerStatsLibrary::GetIntUserStat(FSIK_SteamId SteamId, FString S
 	{
 		return false;
 	}
-	return SteamGameServerStats()->GetUserStat(SteamId.GetSteamID(), TCHAR_TO_ANSI(*StatName), &Data);
+	return SteamGameServerStats()->GetUserStat(SteamId.GetSteamID(), TCHAR_TO_UTF8(*StatName), &Data);
 #else
 	return false;
 #endif
@@ -50,7 +50,7 @@ bool USIK_GameServerStatsLibrary::GetFloatUserStat(FSIK_SteamId SteamId, FString
 	{
 		return false;
 	}
-	return SteamGameServerStats()->GetUserStat(SteamId.GetSteamID(), TCHAR_TO_ANSI(*StatName), &Data);
+	return SteamGameServerStats()->GetUserStat(SteamId.GetSteamID(), TCHAR_TO_UTF8(*StatName), &Data);
 #else
 	return false;
 #endif
@@ -81,7 +81,7 @@ bool USIK_GameServerStatsLibrary::SetUserAchievement(FSIK_SteamId SteamId, FStri
 	{
 		return false;
 	}
-	return SteamGameServerStats()->SetUserAchievement(SteamId.GetSteamID(), TCHAR_TO_ANSI(*AchievementName));
+	return SteamGameServerStats()->SetUserAchievement(SteamId.GetSteamID(), TCHAR_TO_UTF8(*AchievementName));
 #else
 	return false;
 #endif
@@ -94,7 +94,7 @@ bool USIK_GameServerStatsLibrary::SetIntUserStat(FSIK_SteamId SteamId, FString S
 	{
 		return false;
 	}
-	return SteamGameServerStats()->SetUserStat(SteamId.GetSteamID(), TCHAR_TO_ANSI(*StatName), Data);
+	return SteamGameServerStats()->SetUserStat(SteamId.GetSteamID(), TCHAR_TO_UTF8(*StatName), Data);
 #else
 	return false;
 #endif
@@ -107,7 +107,7 @@ bool USIK_GameServerStatsLibrary::SetFloatUserStat(FSIK_SteamId SteamId, FString
 	{
 		return false;
 	}
-	return SteamGameServerStats()->SetUserStat(SteamId.GetSteamID(), TCHAR_TO_ANSI(*StatName), Data);
+	return SteamGameServerStats()->SetUserStat(SteamId.GetSteamID(), TCHAR_TO_UTF8(*StatName), Data);
 #else
 	return false;
 #endif
@@ -139,7 +139,7 @@ bool USIK_GameServerStatsLibrary::UpdateUserAvgRateStat(FSIK_SteamId SteamId, FS
 	{
 		return false;
 	}
-	return SteamGameServerStats()->UpdateUserAvgRateStat(SteamId.GetSteamID(), TCHAR_TO_ANSI(*StatName), CountThisSession, SessionLength);
+	return SteamGameServerStats()->UpdateUserAvgRateStat(SteamId.GetSteamID(), TCHAR_TO_UTF8(*StatName), CountThisSession, SessionLength);
 #else
 	return false;
 #endif

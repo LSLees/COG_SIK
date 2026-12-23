@@ -70,7 +70,7 @@ void USIK_QueryFiles::Activate()
     JsonObject->SetStringField(TEXT("omitted_flags"), Var_OmittedFlags);
     JsonObject->SetStringField(TEXT("search_text"), Var_SearchText);
     JsonObject->SetNumberField(TEXT("filetype"), Var_FileType);
-    JsonObject->SetNumberField(TEXT("child_publishedfileid"), Var_ChildPublishedFileId);
+    JsonObject->SetStringField(TEXT("child_publishedfileid"), LexToString(Var_ChildPublishedFileId));
     JsonObject->SetNumberField(TEXT("days"), Var_Days);
     JsonObject->SetBoolField(TEXT("include_recent_votes_only"), Var_IncludeRecentVotesOnly);
     JsonObject->SetNumberField(TEXT("cache_max_age_seconds"), Var_CacheMaxAgeSeconds);
@@ -87,10 +87,5 @@ void USIK_QueryFiles::Activate()
     JsonObject->SetBoolField(TEXT("return_for_sale_data"), Var_ReturnForSaleData);
     JsonObject->SetBoolField(TEXT("return_metadata"), Var_ReturnMetadata);
     JsonObject->SetNumberField(TEXT("return_playtime_stats"), Var_ReturnPlaytimeStats);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-	Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_QueryFiles::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

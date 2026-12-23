@@ -28,12 +28,7 @@ void USIK_GetAssetClassInfo::Activate()
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetStringField(TEXT("language"), Var_Language);
     JsonObject->SetNumberField(TEXT("class_count"), Var_ClassCount);
-    JsonObject->SetNumberField(TEXT("classid0"), Var_ClassId0);
-    JsonObject->SetNumberField(TEXT("instanceid0"), Var_InstanceId0);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetAssetClassInfo::OnResponseReceived);
-    Request->ProcessRequest();
+    JsonObject->SetStringField(TEXT("classid0"), LexToString(Var_ClassId0));
+    JsonObject->SetStringField(TEXT("instanceid0"), LexToString(Var_InstanceId0));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

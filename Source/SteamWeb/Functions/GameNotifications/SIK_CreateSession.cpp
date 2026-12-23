@@ -26,17 +26,12 @@ void USIK_CreateSession::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("context"), Var_Context);
+    JsonObject->SetStringField(TEXT("context"), LexToString(Var_Context));
     JsonObject->SetStringField(TEXT("title"), Var_Title);
     JsonObject->SetStringField(TEXT("users"), Var_Users);
     if (Var_Optional.SteamId != -1)
     {
-        JsonObject->SetNumberField(TEXT("steamid"), Var_Optional.SteamId);
+        JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_Optional.SteamId));
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_CreateSession::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

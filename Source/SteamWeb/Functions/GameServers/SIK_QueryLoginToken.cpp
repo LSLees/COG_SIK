@@ -20,11 +20,6 @@ void USIK_QueryLoginToken::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetStringField(TEXT("login_token"), Var_LoginToken);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_QueryLoginToken::OnResponseReceived);
-    Request->ProcessRequest();    
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

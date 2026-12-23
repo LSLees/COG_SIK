@@ -52,7 +52,7 @@ void USIK_CreateBeacon_AsyncFunction::Activate()
 		MarkAsGarbage();
 		return;
 	}
-	CallbackHandle = SteamParties()->CreateBeacon(Var_nOpenSlots, &Var_Location, TCHAR_TO_ANSI(*Var_sConnectString), TCHAR_TO_ANSI(*Var_sMetadata));
+	CallbackHandle = SteamParties()->CreateBeacon(Var_nOpenSlots, &Var_Location, TCHAR_TO_UTF8(*Var_sConnectString), TCHAR_TO_UTF8(*Var_sMetadata));
 	if(CallbackHandle == k_uAPICallInvalid)
 	{
 		OnFailure.Broadcast(ESIK_Result::ResultFail, FSIK_PartyBeaconID());

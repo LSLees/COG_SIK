@@ -11,7 +11,7 @@ bool USIK_AppLibrary::GetDLCDataByIndex(int32 Index, FSIK_AppId& AppID, bool& Av
 		return false;
 	}
 	FString TempName;
-	char pchName[256];
+	char pchName[256] = {};
 	int cchNameBufferSize = 256;
 	AppId_t AppID_t;
 	const bool bRes = SteamApps()->BGetDLCDataByIndex(Index, &AppID_t, &Available, pchName, cchNameBufferSize);
@@ -181,7 +181,7 @@ FString USIK_AppLibrary::GetAppInstallDir(int32 AppID)
 	{
 		return FString();
 	}
-	char pchFolder[256];
+	char pchFolder[256] = {};
 	const int cchFolderBufferSize = 256;
 	const uint32 bRes = SteamApps()->GetAppInstallDir(AppID, pchFolder, cchFolderBufferSize);
 	if(bRes > 0)
@@ -231,7 +231,7 @@ bool USIK_AppLibrary::GetCurrentBetaName(FString& Name)
 	{
 		return false;
 	}
-	char pchName[256];
+	char pchName[256] = {};
 	const int cchNameBufferSize = 256;
 	const bool bRes = SteamApps()->GetCurrentBetaName(pchName, cchNameBufferSize);
 	if(bRes)
@@ -331,7 +331,7 @@ int32 USIK_AppLibrary::GetLaunchCommandLine(FString& CommandLine)
 	{
 		return 0;
 	}
-	char pchCommandLine[256];
+	char pchCommandLine[256] = {};
 	const int cchCommandLineBufferSize = 256;
 	const int cchRes = SteamApps()->GetLaunchCommandLine(pchCommandLine, cchCommandLineBufferSize);
 	if(cchRes > 0)

@@ -302,7 +302,7 @@ bool FillSessionFromLobbyData(FOnlineSubsystemSteam* SteamSubsystem, const FUniq
 		{
 			if (FCString::Strlen(ANSI_TO_TCHAR(Value)) > 0)
 			{
-				Session.OwningUserName = Value;
+				Session.OwningUserName = UTF8_TO_TCHAR(Value);
 				KeysFound++;
 			}
 		}

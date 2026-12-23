@@ -20,11 +20,6 @@ void USIK_ResetLoginToken::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_ResetLoginToken::OnResponseReceived);
-    Request->ProcessRequest();
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

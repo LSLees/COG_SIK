@@ -26,7 +26,7 @@ void USIK_GetGameServerPlayerStatsForGame::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("gameid"), Var_GameId);
+    JsonObject->SetStringField(TEXT("gameid"), LexToString(Var_GameId));
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetStringField(TEXT("rangestart"), Var_RangeStart);
     JsonObject->SetStringField(TEXT("rangeend"), Var_RangeEnd);
@@ -34,10 +34,5 @@ void USIK_GetGameServerPlayerStatsForGame::Activate()
     {
         JsonObject->SetNumberField(TEXT("maxresults"), Var_MaxResults);
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetGameServerPlayerStatsForGame::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

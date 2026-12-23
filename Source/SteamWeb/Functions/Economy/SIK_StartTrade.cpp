@@ -19,17 +19,12 @@ void USIK_StartTrade::Activate()
     FString URL = FString::Printf(TEXT("%s/ISteamEconomy/StartTrade/v1/"), *APIEndpoint);
     TSharedRef<IHttpRequest> Request = FHttpModule::Get().CreateRequest();
     Request->SetURL(URL);
-    Request->SetVerb("POST");
+    Request->SetVerb("GET");
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("partya"), Var_PartyA);
-    JsonObject->SetNumberField(TEXT("partyb"), Var_PartyB);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_StartTrade::OnResponseReceived);
-    Request->ProcessRequest();
+    JsonObject->SetStringField(TEXT("partya"), LexToString(Var_PartyA));
+    JsonObject->SetStringField(TEXT("partyb"), LexToString(Var_PartyB));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

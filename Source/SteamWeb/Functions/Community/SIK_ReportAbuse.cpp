@@ -28,20 +28,15 @@ void USIK_ReportAbuse::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("steamidActor"), Var_SteamIdActor);
-    JsonObject->SetNumberField(TEXT("steamidTarget"), Var_SteamIdTarget);
+    JsonObject->SetStringField(TEXT("steamidActor"), LexToString(Var_SteamIdActor));
+    JsonObject->SetStringField(TEXT("steamidTarget"), LexToString(Var_SteamIdTarget));
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetNumberField(TEXT("abuseType"), Var_AbuseType);
     JsonObject->SetNumberField(TEXT("contentType"), Var_ContentType);
     JsonObject->SetStringField(TEXT("description"), Var_Description);
     if (Var_Gid != -1)
     {
-        JsonObject->SetNumberField(TEXT("gid"), Var_Gid);
+        JsonObject->SetStringField(TEXT("gid"), LexToString(Var_Gid));
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_ReportAbuse::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

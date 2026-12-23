@@ -27,13 +27,13 @@ void USIK_ModifyItems::Activate()
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetStringField(TEXT("input_json"), Var_InputJson);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     JsonObject->SetNumberField(TEXT("timestamp"), Var_Timestamp);
     TArray<TSharedPtr<FJsonValue>> UpdatesArray;
     for (int i = 0; i < Var_Updates.Num(); i++)
     {
         TSharedPtr<FJsonObject> UpdateObject = MakeShareable(new FJsonObject);
-        UpdateObject->SetNumberField(TEXT("itemid"), Var_Updates[i].itemid);
+        UpdateObject->SetStringField(TEXT("itemid"), LexToString(Var_Updates[i].itemid));
         UpdateObject->SetStringField(TEXT("property_name"), Var_Updates[i].property_name);
         if (!Var_Updates[i].property_value_string.IsEmpty())
         {
@@ -45,7 +45,7 @@ void USIK_ModifyItems::Activate()
         }
         if (Var_Updates[i].property_value_int)
         {
-            UpdateObject->SetNumberField(TEXT("property_value_int"), Var_Updates[i].property_value_int);
+            UpdateObject->SetStringField(TEXT("property_value_int"), LexToString(Var_Updates[i].property_value_int));
         }
         if (!Var_Updates[i].property_value_float.IsEmpty())
         {
@@ -59,10 +59,5 @@ void USIK_ModifyItems::Activate()
         UpdatesArray.Add(UpdateValue);
     }
     JsonObject->SetArrayField(TEXT("updates"), UpdatesArray);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_ModifyItems::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

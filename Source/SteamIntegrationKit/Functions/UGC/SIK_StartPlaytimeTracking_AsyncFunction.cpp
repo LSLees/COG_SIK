@@ -21,12 +21,12 @@ void USIK_StartPlaytimeTracking_AsyncFunction::Activate()
         MarkAsGarbage();
         return;
     }
-    PublishedFileId_t *PublishedFileID = new PublishedFileId_t[Var_PublishedFileID.Num()];
-    for(int i = 0; i < Var_PublishedFileID.Num(); i++)
+    TArray<PublishedFileId_t> PublishedFileID;
+    for(int i = 0; i < Var_PublishedFileID.Num() && i < Var_NumPublishedFileIDs; i++)
     {
-        PublishedFileID[i] = Var_PublishedFileID[i].GetPublishedFileId();
+        PublishedFileID.Add(Var_PublishedFileID[i].GetPublishedFileId());
     }
-    CallbackHandle = SteamUGC()->StartPlaytimeTracking(PublishedFileID, Var_NumPublishedFileIDs);
+    CallbackHandle = SteamUGC()->StartPlaytimeTracking(PublishedFileID.GetData(), PublishedFileID.Num());
     if(CallbackHandle == k_uAPICallInvalid)
     {
         OnFailure.Broadcast(ESIK_Result::ResultFail);

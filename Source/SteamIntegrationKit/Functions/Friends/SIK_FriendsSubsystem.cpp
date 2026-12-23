@@ -194,7 +194,7 @@ void USIK_FriendsSubsystem::OnGameRichPresenceJoinRequestedCallback(GameRichPres
 	auto Param = *pParam;
 	AsyncTask(ENamedThreads::GameThread, [this, Param]()
 	{
-		OnGameRichPresenceJoinRequested.Broadcast(Param.m_steamIDFriend, Param.m_rgchConnect);
+		OnGameRichPresenceJoinRequested.Broadcast(Param.m_steamIDFriend, UTF8_TO_TCHAR(Param.m_rgchConnect));
 	});
 }
 
@@ -203,7 +203,7 @@ void USIK_FriendsSubsystem::OnGameServerChangeRequestedCallback(GameServerChange
 	auto Param = *pParam;
 	AsyncTask(ENamedThreads::GameThread, [this, Param]()
 	{
-		OnGameServerChangeRequested.Broadcast(Param.m_rgchServer, Param.m_rgchPassword);
+		OnGameServerChangeRequested.Broadcast(UTF8_TO_TCHAR(Param.m_rgchServer), UTF8_TO_TCHAR(Param.m_rgchPassword));
 	});
 }
 

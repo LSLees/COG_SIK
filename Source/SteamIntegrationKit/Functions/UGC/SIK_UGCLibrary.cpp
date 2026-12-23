@@ -95,14 +95,17 @@ bool USIK_UGCLibrary::AddRequiredTagGroup(FSIK_UGCQueryHandle QueryHandle, const
 		return SteamUGC()->AddRequiredTagGroup(QueryHandle.GetUGCQueryHandle(), nullptr);
 	}
 	
-	// Store persistent strings to avoid dangling pointers
-	TArray<FString> PersistentTagNames;
+	// Own the UTF-8 copies: a TCHAR_TO_UTF8 result is only valid within the statement that creates it
+	TArray<TArray<ANSICHAR>> PersistentTagNames;
 	TArray<const char*> TagNamesArray;
 	
 	for(const FString& TagName : TagNames)
 	{
-		PersistentTagNames.Add(TagName); // Keep the FString alive
-		TagNamesArray.Add(TCHAR_TO_UTF8(*PersistentTagNames.Last()));
+		FTCHARToUTF8 Converted(*TagName);
+		TArray<ANSICHAR>& Stored = PersistentTagNames.AddDefaulted_GetRef();
+		Stored.Append((const ANSICHAR*)Converted.Get(), Converted.Length());
+		Stored.Add('\0');
+		TagNamesArray.Add(Stored.GetData());
 	}
 	
 	SteamParamStringArray_t ParamArray;
@@ -230,7 +233,7 @@ bool USIK_UGCLibrary::GetItemInstallInfo(FSIK_PublishedFileId PublishedFileId, i
 		return false;
 	}
 	uint64 SizeOnDisk64;
-	char FolderBuffer[1024];
+	char FolderBuffer[1024] = {};
 	uint32 TimeStamp32;
 	bool bResult = SteamUGC()->GetItemInstallInfo(PublishedFileId.GetPublishedFileId(), &SizeOnDisk64, FolderBuffer, 1024, &TimeStamp32);
 	SizeOnDisk = SizeOnDisk64;
@@ -295,8 +298,8 @@ bool USIK_UGCLibrary::GetQueryUGCAdditionalPreview(FSIK_UGCQueryHandle QueryHand
 	{
 		return false;
 	}
-	char PreviewURLBuffer[1024];
-	char OriginalFileNameBuffer[1024];
+	char PreviewURLBuffer[1024] = {};
+	char OriginalFileNameBuffer[1024] = {};
 	EItemPreviewType FileTypeValue;
 	bool bResult = SteamUGC()->GetQueryUGCAdditionalPreview(QueryHandle.GetUGCQueryHandle(),Index, PreviewIndex, PreviewURLBuffer, 1024, OriginalFileNameBuffer, 1024, &FileTypeValue);
 	PreviewURL = FString(UTF8_TO_TCHAR(PreviewURLBuffer));
@@ -316,13 +319,18 @@ bool USIK_UGCLibrary::GetQueryUGCChildren(FSIK_UGCQueryHandle QueryHandle, int32
 	{
 		return false;
 	}
-	PublishedFileId_t PublishedFileIDsArray[50];
-	bool NumEntries = SteamUGC()->GetQueryUGCChildren(QueryHandle.GetUGCQueryHandle(), Index, PublishedFileIDsArray, MaxEntries);
-	for(int32 i = 0; i < MaxEntries; i++)
+	TArray<PublishedFileId_t> PublishedFileIDsArray;
+	PublishedFileIDsArray.SetNumZeroed(FMath::Max(MaxEntries, 0));
+	bool bResult = SteamUGC()->GetQueryUGCChildren(QueryHandle.GetUGCQueryHandle(), Index, PublishedFileIDsArray.GetData(), PublishedFileIDsArray.Num());
+	for(int32 i = 0; bResult && i < PublishedFileIDsArray.Num(); i++)
 	{
-		PublishedFileIDs.Add(FSIK_PublishedFileId(PublishedFileIDsArray[i]));
+		// Steam does not report how many it wrote; entries it left alone are still 0
+		if(PublishedFileIDsArray[i] != k_PublishedFileIdInvalid)
+		{
+			PublishedFileIDs.Add(FSIK_PublishedFileId(PublishedFileIDsArray[i]));
+		}
 	}
-	return NumEntries;
+	return bResult;
 #else
 	return false;
 #endif
@@ -348,7 +356,7 @@ bool USIK_UGCLibrary::GetQueryUGCTag(FSIK_UGCQueryHandle QueryHandle, int32 Inde
 	{
 		return false;
 	}
-	char TagNameBuffer[1024];
+	char TagNameBuffer[1024] = {};
 	bool bResult = SteamUGC()->GetQueryUGCTag(QueryHandle.GetUGCQueryHandle(), Index, TagIndex, TagNameBuffer, 1024);
 	TagName = FString(UTF8_TO_TCHAR(TagNameBuffer));
 	return bResult;
@@ -365,7 +373,7 @@ bool USIK_UGCLibrary::GetQueryUGCTagDisplayName(FSIK_UGCQueryHandle QueryHandle,
 	{
 		return false;
 	}
-	char TagNameBuffer[1024];
+	char TagNameBuffer[1024] = {};
 	bool bResult = SteamUGC()->GetQueryUGCTagDisplayName(QueryHandle.GetUGCQueryHandle(), Index, TagIndex, TagNameBuffer, 1024);
 	TagName = FString(UTF8_TO_TCHAR(TagNameBuffer));
 	return bResult;
@@ -382,7 +390,7 @@ bool USIK_UGCLibrary::GetQueryUGCKeyValueTag(FSIK_UGCQueryHandle QueryHandle, in
 	{
 		return false;
 	}
-	char ValueBuffer[1024];
+	char ValueBuffer[1024] = {};
 	bool bResult = SteamUGC()->GetQueryUGCKeyValueTag(QueryHandle.GetUGCQueryHandle(), Index, TCHAR_TO_UTF8(*Key), ValueBuffer, 1024);
 	Value = FString(UTF8_TO_TCHAR(ValueBuffer));
 	return bResult;
@@ -402,9 +410,10 @@ int32 USIK_UGCLibrary::GetQueryUGCContentDescriptors(FSIK_UGCQueryHandle QueryHa
 #if WITH_ENGINE_STEAM
 	return 0;
 #else
-	EUGCContentDescriptorID ContentDescriptorsArray[50];
-	int32 NumEntries = SteamUGC()->GetQueryUGCContentDescriptors(QueryHandle.GetUGCQueryHandle(), Index, ContentDescriptorsArray, MaxEntries);
-	for(int32 i = 0; i < NumEntries; i++)
+	TArray<EUGCContentDescriptorID> ContentDescriptorsArray;
+	ContentDescriptorsArray.SetNumZeroed(FMath::Max(MaxEntries, 0));
+	int32 NumEntries = SteamUGC()->GetQueryUGCContentDescriptors(QueryHandle.GetUGCQueryHandle(), Index, ContentDescriptorsArray.GetData(), ContentDescriptorsArray.Num());
+	for(int32 i = 0; i < NumEntries && i < ContentDescriptorsArray.Num(); i++)
 	{
 		ContentDescriptors.Add(static_cast<ESIK_UGCContentDescriptorID>(ContentDescriptorsArray[i]));
 	}
@@ -422,8 +431,8 @@ bool USIK_UGCLibrary::GetQueryUGCMetadata(FSIK_UGCQueryHandle QueryHandle, int32
 	{
 		return false;
 	}
-	char MetadataBuffer[1024];
-	bool bResult = SteamUGC()->GetQueryUGCMetadata(QueryHandle.GetUGCQueryHandle(), Index, MetadataBuffer, 1024);
+	char MetadataBuffer[k_cchDeveloperMetadataMax] = {};
+	bool bResult = SteamUGC()->GetQueryUGCMetadata(QueryHandle.GetUGCQueryHandle(), Index, MetadataBuffer, sizeof(MetadataBuffer));
 	Metadata = FString(UTF8_TO_TCHAR(MetadataBuffer));
 	return bResult;
 #else
@@ -464,7 +473,7 @@ bool USIK_UGCLibrary::GetQueryUGCPreviewURL(FSIK_UGCQueryHandle QueryHandle, int
 	{
 		return false;
 	}
-	char URLBuffer[1024];
+	char URLBuffer[1024] = {};
 	bool bResult = SteamUGC()->GetQueryUGCPreviewURL(QueryHandle.GetUGCQueryHandle(), Index, URLBuffer, 1024);
 	URL = FString(UTF8_TO_TCHAR(URLBuffer));
 	return bResult;
@@ -513,9 +522,10 @@ int32 USIK_UGCLibrary::GetSubscribedItems(TArray<FSIK_PublishedFileId>& Publishe
 	{
 		return 0;
 	}
-	PublishedFileId_t PublishedFileIDsArray[50];
-	int32 NumEntries = SteamUGC()->GetSubscribedItems(PublishedFileIDsArray, MaxEntries);
-	for(int32 i = 0; i < NumEntries; i++)
+	TArray<PublishedFileId_t> PublishedFileIDsArray;
+	PublishedFileIDsArray.SetNumZeroed(FMath::Max(MaxEntries, 0));
+	int32 NumEntries = SteamUGC()->GetSubscribedItems(PublishedFileIDsArray.GetData(), PublishedFileIDsArray.Num());
+	for(int32 i = 0; i < NumEntries && i < PublishedFileIDsArray.Num(); i++)
 	{
 		PublishedFileIDs.Add(FSIK_PublishedFileId(PublishedFileIDsArray[i]));
 	}
@@ -690,14 +700,17 @@ bool USIK_UGCLibrary::SetItemTags(FSIK_UGCUpdateHandle UpdateHandle, const TArra
 		return SteamUGC()->SetItemTags(UpdateHandle.GetUGCUpdateHandle(), nullptr);
 	}
 	
-	// Store persistent strings to avoid dangling pointers
-	TArray<FString> PersistentTags;
+	// Own the UTF-8 copies: a TCHAR_TO_UTF8 result is only valid within the statement that creates it
+	TArray<TArray<ANSICHAR>> PersistentTags;
 	TArray<const char*> TagsArray;
 	
 	for(const FString& Tag : Tags)
 	{
-		PersistentTags.Add(Tag); // Keep the FString alive
-		TagsArray.Add(TCHAR_TO_UTF8(*PersistentTags.Last()));
+		FTCHARToUTF8 Converted(*Tag);
+		TArray<ANSICHAR>& Stored = PersistentTags.AddDefaulted_GetRef();
+		Stored.Append((const ANSICHAR*)Converted.Get(), Converted.Length());
+		Stored.Add('\0');
+		TagsArray.Add(Stored.GetData());
 	}
 	
 	SteamParamStringArray_t ParamArray;

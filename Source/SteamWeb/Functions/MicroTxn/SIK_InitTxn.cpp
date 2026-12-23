@@ -48,8 +48,8 @@ void USIK_InitTxn::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("orderid"), Var_OrderId);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("orderid"), LexToString(Var_OrderId));
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetNumberField(TEXT("itemcount"), Var_ItemCount);
     JsonObject->SetStringField(TEXT("language"), Var_Language);
@@ -107,10 +107,5 @@ void USIK_InitTxn::Activate()
     {
         JsonObject->SetStringField(TEXT("bundle_category[0]"), Var_BundleCategory);
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_InitTxn::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

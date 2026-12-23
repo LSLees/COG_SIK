@@ -22,11 +22,6 @@ void USIK_GetLobbyData::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("steamid_lobby"), Var_SteamIdLobby);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetLobbyData::OnResponseReceived);
-    Request->ProcessRequest();
+    JsonObject->SetStringField(TEXT("steamid_lobby"), LexToString(Var_SteamIdLobby));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

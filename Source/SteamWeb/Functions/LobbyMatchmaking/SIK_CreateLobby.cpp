@@ -36,13 +36,18 @@ void USIK_CreateLobby::Activate()
     }
     if (!Var_OptionalSettings.LobbyMetadata.IsEmpty())
     {
-        JsonObject->SetStringField(TEXT("lobby_metadata"), Var_OptionalSettings.LobbyMetadata);
+        // Steam expects a JSON array of { "key_name", "key_value" } entries here.
+        TArray<TSharedPtr<FJsonValue>> LobbyMetadata;
+        TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(Var_OptionalSettings.LobbyMetadata);
+        if (FJsonSerializer::Deserialize(Reader, LobbyMetadata))
+        {
+            JsonObject->SetArrayField(TEXT("lobby_metadata"), LobbyMetadata);
+        }
+        else
+        {
+            JsonObject->SetStringField(TEXT("lobby_metadata"), Var_OptionalSettings.LobbyMetadata);
+        }
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_CreateLobby::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 
 }

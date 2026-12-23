@@ -18,6 +18,12 @@ USIK_ExchangeItem* USIK_ExchangeItem::ExchangeItem(const FString& Key, const int
 void USIK_ExchangeItem::Activate()
 {
     Super::Activate();
+    if (Var_MaterialsItemId.Num() != Var_MaterialsQuantity.Num())
+    {
+        OnResponse.Broadcast(false, FSIK_BaseWebApiResponse(-1, "Materials Item Id and Materials Quantity must have the same number of entries"));
+        DestroyAsyncTask();
+        return;
+    }
     FString URL = FString::Printf(TEXT("%s/IInventoryService/ExchangeItem/v1/"), *APIEndpoint);
     TSharedRef<IHttpRequest> Request = FHttpModule::Get().CreateRequest();
     Request->SetURL(URL);
@@ -26,17 +32,12 @@ void USIK_ExchangeItem::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     for (int i = 0; i < Var_MaterialsItemId.Num(); i++)
     {
-        JsonObject->SetNumberField(FString::Printf(TEXT("materialsitemid[%d]"), i), Var_MaterialsItemId[i]);
+        JsonObject->SetStringField(FString::Printf(TEXT("materialsitemid[%d]"), i), LexToString(Var_MaterialsItemId[i]));
         JsonObject->SetNumberField(FString::Printf(TEXT("materialsquantity[%d]"), i), Var_MaterialsQuantity[i]);
     }
-    JsonObject->SetNumberField(TEXT("outputitemdefid"), Var_OutputItemDefId);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_ExchangeItem::OnResponseReceived);
-    Request->ProcessRequest();
+    JsonObject->SetStringField(TEXT("outputitemdefid"), LexToString(Var_OutputItemDefId));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

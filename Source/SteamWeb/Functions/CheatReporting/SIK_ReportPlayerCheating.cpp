@@ -25,14 +25,14 @@ void USIK_ReportPlayerCheating::Activate()
 	TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
 	JsonObject->SetStringField(TEXT("key"), Var_Key);
 	JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-	JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+	JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
 	if(Var_Optional.SteamIdReporter != -1)
 	{
-		JsonObject->SetNumberField(TEXT("steamidreporter"), Var_Optional.SteamIdReporter);
+		JsonObject->SetStringField(TEXT("steamidreporter"), LexToString(Var_Optional.SteamIdReporter));
 	}
 	if(Var_Optional.AppData != -1)
 	{
-		JsonObject->SetNumberField(TEXT("appdata"), Var_Optional.AppData);
+		JsonObject->SetStringField(TEXT("appdata"), LexToString(Var_Optional.AppData));
 	}
 	if(Var_Optional.bHeuristic)
 	{
@@ -62,10 +62,5 @@ void USIK_ReportPlayerCheating::Activate()
 	{
 		JsonObject->SetNumberField(TEXT("severity"), Var_Optional.Severity);
 	}
-	FString OutputString;
-	TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&OutputString);
-	FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-	Request->SetContentAsString(OutputString);
-	Request->OnProcessRequestComplete().BindUObject(this, &USIK_ReportPlayerCheating::OnResponseReceived);
-	Request->ProcessRequest();
+	SendRequest(Request, JsonObject.ToSharedRef());
 }

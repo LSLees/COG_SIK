@@ -35,10 +35,5 @@ void USIK_GetTradeOffers::Activate()
     JsonObject->SetBoolField(TEXT("active_only"), Var_bActiveOnly);
     JsonObject->SetBoolField(TEXT("historical_only"), Var_bHistoricalOnly);
     JsonObject->SetNumberField(TEXT("time_historical_cutoff"), Var_TimeHistoricalCutoff);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetTradeOffers::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

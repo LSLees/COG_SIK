@@ -45,7 +45,7 @@ void USIK_RemoteStorageSubsystem::RemoteStorageDownloadUGCResutCallbck(RemoteSto
 	auto Param = *Callback;
 	AsyncTask(ENamedThreads::GameThread, [this, Param]()
 	{
-		OnRemoteStorageDownloadUGCResult.Broadcast(static_cast<ESIK_Result>(Param.m_eResult), Param.m_hFile, Param.m_nAppID, FString(Param.m_pchFileName), Param.m_nSizeInBytes, Param.m_ulSteamIDOwner);
+		OnRemoteStorageDownloadUGCResult.Broadcast(static_cast<ESIK_Result>(Param.m_eResult), Param.m_hFile, Param.m_nAppID, FString(UTF8_TO_TCHAR(Param.m_pchFileName)), Param.m_nSizeInBytes, Param.m_ulSteamIDOwner);
 	});
 }
 
@@ -55,7 +55,7 @@ void USIK_RemoteStorageSubsystem::RemoteStorageFileShareResultCallback(RemoteSto
 	auto Param = *Callback;
 	AsyncTask(ENamedThreads::GameThread, [this, Param]()
 	{
-		OnRemoteStorageFileShareResult.Broadcast(static_cast<ESIK_Result>(Param.m_eResult), Param.m_hFile, FString(Param.m_rgchFilename));
+		OnRemoteStorageFileShareResult.Broadcast(static_cast<ESIK_Result>(Param.m_eResult), Param.m_hFile, FString(UTF8_TO_TCHAR(Param.m_rgchFilename)));
 	});
 }
 

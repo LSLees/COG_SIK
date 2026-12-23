@@ -59,8 +59,8 @@ void FOnlineUserPresenceSteam::Update(const FUniqueNetIdSteam& FriendId)
 	// Processing presence
 	for (int32 RPIdx = 0; RPIdx < SteamFriendPtr->GetFriendRichPresenceKeyCount(FriendId); ++RPIdx)
 	{
-		FString Key = SteamFriendPtr->GetFriendRichPresenceKeyByIndex(FriendId, RPIdx);
-		FString Value = SteamFriendPtr->GetFriendRichPresence(FriendId, TCHAR_TO_UTF8(*Key));
+		FString Key = UTF8_TO_TCHAR(SteamFriendPtr->GetFriendRichPresenceKeyByIndex(FriendId, RPIdx));
+		FString Value = UTF8_TO_TCHAR(SteamFriendPtr->GetFriendRichPresence(FriendId, TCHAR_TO_UTF8(*Key)));
 
 		// This key is one of the two magic keys Steam defines. If we have it, that means the session is joinable.
 		if (Key == DefaultSteamConnectionKey)

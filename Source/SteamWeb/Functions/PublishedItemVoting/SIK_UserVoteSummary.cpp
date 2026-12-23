@@ -23,16 +23,11 @@ void USIK_UserVoteSummary::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     JsonObject->SetNumberField(TEXT("count"), Var_Count);
     if(Var_PublishedFileId0 != -1)
     {
-        JsonObject->SetNumberField(TEXT("publishedfileid[0]"), Var_PublishedFileId0);
+        JsonObject->SetStringField(TEXT("publishedfileid[0]"), LexToString(Var_PublishedFileId0));
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_UserVoteSummary::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

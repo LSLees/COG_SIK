@@ -22,11 +22,6 @@ void USIK_GetCollectionDetails::Activate()
     Request->SetHeader("Content-Type", "application/x-www-form-urlencoded");
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetNumberField(TEXT("collectioncount"), Var_CollectionCount);
-    JsonObject->SetNumberField(TEXT("publishedfileids[0]"), Var_PublishedFileIds0);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetCollectionDetails::OnResponseReceived);
-    Request->ProcessRequest();
+    JsonObject->SetStringField(TEXT("publishedfileids[0]"), LexToString(Var_PublishedFileIds0));
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

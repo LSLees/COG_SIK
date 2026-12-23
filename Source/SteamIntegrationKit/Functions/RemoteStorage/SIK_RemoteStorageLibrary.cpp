@@ -36,7 +36,7 @@ bool USIK_RemoteStorageLibrary::FileDelete(const FString& FileName)
 	{
 		return false;
 	}
-	return SteamRemoteStorage()->FileDelete(TCHAR_TO_ANSI(*FileName));
+	return SteamRemoteStorage()->FileDelete(TCHAR_TO_UTF8(*FileName));
 #else
 	return false;
 #endif
@@ -49,7 +49,7 @@ bool USIK_RemoteStorageLibrary::FileExists(const FString& FileName)
 	{
 		return false;
 	}
-	return SteamRemoteStorage()->FileExists(TCHAR_TO_ANSI(*FileName));
+	return SteamRemoteStorage()->FileExists(TCHAR_TO_UTF8(*FileName));
 #else
 	return false;
 #endif
@@ -62,7 +62,7 @@ bool USIK_RemoteStorageLibrary::FileForget(const FString& FileName)
 	{
 		return false;
 	}
-	return SteamRemoteStorage()->FileForget(TCHAR_TO_ANSI(*FileName));
+	return SteamRemoteStorage()->FileForget(TCHAR_TO_UTF8(*FileName));
 #else
 	return false;
 #endif
@@ -75,7 +75,7 @@ bool USIK_RemoteStorageLibrary::FilePersisted(const FString& FileName)
 	{
 		return false;
 	}
-	return SteamRemoteStorage()->FilePersisted(TCHAR_TO_ANSI(*FileName));
+	return SteamRemoteStorage()->FilePersisted(TCHAR_TO_UTF8(*FileName));
 #else
 	return false;
 #endif
@@ -88,13 +88,13 @@ int32 USIK_RemoteStorageLibrary::FileRead(const FString& FileName, TArray<uint8>
 	{
 		return 0;
 	}
-	int32 DataSize = SteamRemoteStorage()->GetFileSize(TCHAR_TO_ANSI(*FileName));
+	int32 DataSize = SteamRemoteStorage()->GetFileSize(TCHAR_TO_UTF8(*FileName));
 	if(DataSize <= 0)
 	{
 		return 0;
 	}
 	Data.SetNumUninitialized(DataSize);
-	return SteamRemoteStorage()->FileRead(TCHAR_TO_ANSI(*FileName), Data.GetData(), DataSize);
+	return SteamRemoteStorage()->FileRead(TCHAR_TO_UTF8(*FileName), Data.GetData(), DataSize);
 #else
 	return 0;
 #endif
@@ -107,7 +107,7 @@ bool USIK_RemoteStorageLibrary::FileWrite(const FString& FileName, const TArray<
 	{
 		return false;
 	}
-	return SteamRemoteStorage()->FileWrite(TCHAR_TO_ANSI(*FileName), Data.GetData(), Data.Num());
+	return SteamRemoteStorage()->FileWrite(TCHAR_TO_UTF8(*FileName), Data.GetData(), Data.Num());
 #else
 	return false;
 #endif
@@ -146,7 +146,7 @@ FSIK_UGCFileWriteStreamHandle USIK_RemoteStorageLibrary::FileWriteStreamOpen(con
 	{
 		return FSIK_UGCFileWriteStreamHandle();
 	}
-	return FSIK_UGCFileWriteStreamHandle(SteamRemoteStorage()->FileWriteStreamOpen(TCHAR_TO_ANSI(*FileName)));
+	return FSIK_UGCFileWriteStreamHandle(SteamRemoteStorage()->FileWriteStreamOpen(TCHAR_TO_UTF8(*FileName)));
 #else
 	return FSIK_UGCFileWriteStreamHandle();
 #endif
@@ -225,7 +225,7 @@ int32 USIK_RemoteStorageLibrary::GetFileSize(const FString& FileName)
 	{
 		return 0;
 	}
-	return SteamRemoteStorage()->GetFileSize(TCHAR_TO_ANSI(*FileName));
+	return SteamRemoteStorage()->GetFileSize(TCHAR_TO_UTF8(*FileName));
 #else
 	return 0;
 #endif
@@ -238,7 +238,7 @@ FDateTime USIK_RemoteStorageLibrary::GetFileTimestamp(const FString& FileName, i
 	{
 		return FDateTime();
 	}
-	Timestamp = SteamRemoteStorage()->GetFileTimestamp(TCHAR_TO_ANSI(*FileName));
+	Timestamp = SteamRemoteStorage()->GetFileTimestamp(TCHAR_TO_UTF8(*FileName));
 	return FDateTime::FromUnixTimestamp(Timestamp);
 #else
 	return FDateTime();
@@ -304,7 +304,7 @@ TEnumAsByte<ESIK_RemoteStoragePlatform> USIK_RemoteStorageLibrary::GetSyncPlatfo
 	{
 		return ESIK_RemoteStoragePlatform::RemoteStoragePlatformNone;
 	}
-	return static_cast<ESIK_RemoteStoragePlatform>(SteamRemoteStorage()->GetSyncPlatforms(TCHAR_TO_ANSI(*FileName)));
+	return static_cast<ESIK_RemoteStoragePlatform>(SteamRemoteStorage()->GetSyncPlatforms(TCHAR_TO_UTF8(*FileName)));
 #else
 	return ESIK_RemoteStoragePlatform::RemoteStoragePlatformNone;
 #endif
@@ -396,7 +396,7 @@ bool USIK_RemoteStorageLibrary::SetSyncPlatforms(const FString& FileName,
 	{
 		return false;
 	}
-	return SteamRemoteStorage()->SetSyncPlatforms(TCHAR_TO_ANSI(*FileName), static_cast<ERemoteStoragePlatform>(RemoteStoragePlatform));
+	return SteamRemoteStorage()->SetSyncPlatforms(TCHAR_TO_UTF8(*FileName), static_cast<ERemoteStoragePlatform>(RemoteStoragePlatform));
 #else
 	return false;
 #endif

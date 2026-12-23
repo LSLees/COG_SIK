@@ -25,16 +25,11 @@ void USIK_Consolidate::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     for (int i = 0; i < Var_ItemDefIds.Num(); i++)
     {
-        JsonObject->SetNumberField(FString::Printf(TEXT("itemdefid[%d]"), i), Var_ItemDefIds[i]);
+        JsonObject->SetStringField(FString::Printf(TEXT("itemdefid[%d]"), i), LexToString(Var_ItemDefIds[i]));
     }
     JsonObject->SetBoolField(TEXT("force"), Var_Force);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_Consolidate::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

@@ -22,15 +22,17 @@ void USIK_RequestInternetServerList_AsyncFunction::Activate()
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(!SteamMatchmakingServers())
 	{
+		OnFailure.Broadcast(ESIK_MatchMakingServerResponse::ServerFailedToRespond, TArray<FSIK_FoundServers>());
+		SetReadyToDestroy();
+		MarkAsGarbage();
 		return;
 	}
-	MatchMakingKeyValuePair_t* KeyValuePairs = new MatchMakingKeyValuePair_t[Filters.Num()];
-	int32 Index = 0;
+	TArray<MatchMakingKeyValuePair_t> FilterArray;
 	for(auto& Elem : Filters)
 	{
-		KeyValuePairs[Index] = MatchMakingKeyValuePair_t(TCHAR_TO_ANSI(*Elem.Key), TCHAR_TO_ANSI(*Elem.Value));
-		Index++;
+		FilterArray.Add(MatchMakingKeyValuePair_t(TCHAR_TO_UTF8(*Elem.Key), TCHAR_TO_UTF8(*Elem.Value)));
 	}
+	MatchMakingKeyValuePair_t* KeyValuePairs = FilterArray.GetData();
 	HServerListRequest Request = SteamMatchmakingServers()->RequestInternetServerList(VarAppId.GetAppID(), &KeyValuePairs, Filters.Num(), this);
 	FDateTime DateTime = FDateTime::UtcNow();
 	StartTime = DateTime.ToUnixTimestamp();
@@ -44,7 +46,7 @@ void USIK_RequestInternetServerList_AsyncFunction::Activate()
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 void USIK_RequestInternetServerList_AsyncFunction::ServerResponded(HServerListRequest hRequest, int iServer)
 {
-	UE_LOG(LogTemp, Warning, TEXT("ServerResponded"));
+	UE_LOG(LogTemp, Verbose, TEXT("ServerResponded"));
 	//Calculate the time from the start of the request
 	FDateTime DateTime = FDateTime::UtcNow();
 	const double CurrentTime = DateTime.ToUnixTimestamp();
@@ -58,7 +60,7 @@ void USIK_RequestInternetServerList_AsyncFunction::ServerResponded(HServerListRe
 
 void USIK_RequestInternetServerList_AsyncFunction::ServerFailedToRespond(HServerListRequest hRequest, int iServer)
 {
-	UE_LOG(LogTemp, Warning, TEXT("ServerFailedToRespond"));
+	UE_LOG(LogTemp, Verbose, TEXT("ServerFailedToRespond"));
 	FDateTime DateTime = FDateTime::UtcNow();
 	const double CurrentTime = DateTime.ToUnixTimestamp();
 	const double TimeElapsed = CurrentTime - StartTime;

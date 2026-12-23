@@ -25,17 +25,12 @@ void USIK_AddPromoItem::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("itemdefid"), Var_ItemDefId);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("itemdefid"), LexToString(Var_ItemDefId));
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     JsonObject->SetBoolField(TEXT("notify"), Var_Optional.bNotify);
     if(Var_Optional.RequestId != -1)
     {
-        JsonObject->SetNumberField(TEXT("requestid"), Var_Optional.RequestId);
+        JsonObject->SetStringField(TEXT("requestid"), LexToString(Var_Optional.RequestId));
     }
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(FString::Printf(TEXT("key=%s&input_json=%s"), *Var_Key, *Content));
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_AddPromoItem::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

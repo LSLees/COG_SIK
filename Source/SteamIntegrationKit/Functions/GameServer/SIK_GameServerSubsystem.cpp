@@ -76,7 +76,7 @@ void USIK_GameServerSubsystem::OnGSClientDenyCallbck(GSClientDeny_t* pCallback)
 	auto Param = *pCallback;
 	AsyncTask(ENamedThreads::GameThread, [this, Param]()
 	{
-		OnGSClientDeny.Broadcast(Param.m_SteamID, static_cast<ESIK_DenyReason>(Param.m_eDenyReason), Param.m_rgchOptionalText);
+		OnGSClientDeny.Broadcast(Param.m_SteamID, static_cast<ESIK_DenyReason>(Param.m_eDenyReason), UTF8_TO_TCHAR(Param.m_rgchOptionalText));
 	});
 }
 

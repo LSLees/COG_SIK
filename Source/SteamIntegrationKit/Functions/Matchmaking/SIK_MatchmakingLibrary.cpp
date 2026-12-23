@@ -68,7 +68,7 @@ void USIK_MatchmakingLibrary::AddRequestLobbyListNearValueFilter(FString KeyToMa
 	{
 		return;
 	}
-	SteamMatchmaking()->AddRequestLobbyListNearValueFilter(TCHAR_TO_ANSI(*KeyToMatch), ValueToBeCloseTo);
+	SteamMatchmaking()->AddRequestLobbyListNearValueFilter(TCHAR_TO_UTF8(*KeyToMatch), ValueToBeCloseTo);
 #endif
 }
 
@@ -80,7 +80,7 @@ void USIK_MatchmakingLibrary::AddRequestLobbyListNumericalFilter(FString KeyToMa
 	{
 		return;
 	}
-	SteamMatchmaking()->AddRequestLobbyListNumericalFilter(TCHAR_TO_ANSI(*KeyToMatch), ValueToMatch, static_cast<ELobbyComparison>(ComparisonType.GetValue()));
+	SteamMatchmaking()->AddRequestLobbyListNumericalFilter(TCHAR_TO_UTF8(*KeyToMatch), ValueToMatch, static_cast<ELobbyComparison>(ComparisonType.GetValue()));
 #endif
 }
 
@@ -103,7 +103,7 @@ void USIK_MatchmakingLibrary::AddRequestLobbyListStringFilter(FString KeyToMatch
 	{
 		return;
 	}
-	SteamMatchmaking()->AddRequestLobbyListStringFilter(TCHAR_TO_ANSI(*KeyToMatch), TCHAR_TO_ANSI(*ValueToMatch), static_cast<ELobbyComparison>(ComparisonType.GetValue()));
+	SteamMatchmaking()->AddRequestLobbyListStringFilter(TCHAR_TO_UTF8(*KeyToMatch), TCHAR_TO_UTF8(*ValueToMatch), static_cast<ELobbyComparison>(ComparisonType.GetValue()));
 #endif
 }
 
@@ -114,7 +114,7 @@ bool USIK_MatchmakingLibrary::DeleteLobbyData(FSIK_SteamId SteamID, FString Key)
 	{
 		return false;
 	}
-	return SteamMatchmaking()->DeleteLobbyData(SteamID.GetSteamID(), TCHAR_TO_ANSI(*Key));
+	return SteamMatchmaking()->DeleteLobbyData(SteamID.GetSteamID(), TCHAR_TO_UTF8(*Key));
 #else
 	return false;
 #endif
@@ -246,7 +246,7 @@ FString USIK_MatchmakingLibrary::GetLobbyData(FSIK_SteamId LobbyID, FString Key)
 	{
 		return "";
 	}
-	return UTF8_TO_TCHAR(SteamMatchmaking()->GetLobbyData(LobbyID.GetSteamID(), TCHAR_TO_ANSI(*Key)));
+	return UTF8_TO_TCHAR(SteamMatchmaking()->GetLobbyData(LobbyID.GetSteamID(), TCHAR_TO_UTF8(*Key)));
 #else
 	return "";
 #endif
@@ -259,11 +259,11 @@ bool USIK_MatchmakingLibrary::GetLobbyDataByIndex(FSIK_SteamId LobbyID, int32 Da
 	{
 		return false;
 	}
-	char Var_Key[4096];
-	char Var_Value[4096];
+	char Var_Key[4096] = {};
+	char Var_Value[4096] = {};
 	bool Result = SteamMatchmaking()->GetLobbyDataByIndex(LobbyID.GetSteamID(), DataIndex, Var_Key, 4096, Var_Value, 4096);
-	Key = FString(Var_Key);
-	Value = FString(Var_Value);
+	Key = FString(UTF8_TO_TCHAR(Var_Key));
+	Value = FString(UTF8_TO_TCHAR(Var_Value));
 	return Result;
 #else
 	return false;
@@ -324,7 +324,7 @@ FString USIK_MatchmakingLibrary::GetLobbyMemberData(FSIK_SteamId LobbyID, FSIK_S
 	{
 		return "";
 	}
-	return UTF8_TO_TCHAR(SteamMatchmaking()->GetLobbyMemberData(LobbyID.GetSteamID(), UserID.GetSteamID(), TCHAR_TO_ANSI(*Key)));
+	return UTF8_TO_TCHAR(SteamMatchmaking()->GetLobbyMemberData(LobbyID.GetSteamID(), UserID.GetSteamID(), TCHAR_TO_UTF8(*Key)));
 #else
 	return "";
 #endif
@@ -467,7 +467,7 @@ bool USIK_MatchmakingLibrary::SetLobbyData(FSIK_SteamId LobbyID, FString Key, FS
 	{
 		return false;
 	}
-	return SteamMatchmaking()->SetLobbyData(LobbyID.GetSteamID(), TCHAR_TO_ANSI(*Key), TCHAR_TO_ANSI(*Value));
+	return SteamMatchmaking()->SetLobbyData(LobbyID.GetSteamID(), TCHAR_TO_UTF8(*Key), TCHAR_TO_UTF8(*Value));
 #else
 	return false;
 #endif
@@ -506,7 +506,7 @@ void USIK_MatchmakingLibrary::SetLobbyMemberData(FSIK_SteamId LobbyID, FString K
 	{
 		return;
 	}
-	SteamMatchmaking()->SetLobbyMemberData(LobbyID.GetSteamID(), TCHAR_TO_ANSI(*Key), TCHAR_TO_ANSI(*Value));
+	SteamMatchmaking()->SetLobbyMemberData(LobbyID.GetSteamID(), TCHAR_TO_UTF8(*Key), TCHAR_TO_UTF8(*Value));
 #endif
 }
 

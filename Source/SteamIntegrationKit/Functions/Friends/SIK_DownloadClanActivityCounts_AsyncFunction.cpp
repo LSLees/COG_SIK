@@ -21,7 +21,7 @@ void USIK_DownloadClanActivityCounts_AsyncFunction::OnDownloadClanActivityCounts
 	auto Param = *DownloadClanActivityCountsResult;
 	AsyncTask(ENamedThreads::GameThread, [this, Param, bIOFailure]()
 	{
-		if(bIOFailure && !Param.m_bSuccess)
+		if(bIOFailure || !Param.m_bSuccess)
 		{
 			OnFailure.Broadcast();
 		}
@@ -53,12 +53,13 @@ void USIK_DownloadClanActivityCounts_AsyncFunction::Activate()
 		MarkAsGarbage();
 		return;
 	}
-	CSteamID ClanIds[50];
+	TArray<CSteamID> ClanIds;
+	ClanIds.SetNum(Var_ClanIds.Num());
 	for(int i = 0; i < Var_ClanIds.Num(); i++)
 	{
 		ClanIds[i].SetFromUint64(Var_ClanIds[i]);
 	}
-	CallbackHandle = SteamFriends()->DownloadClanActivityCounts(ClanIds, Var_ClanIds.Num());
+	CallbackHandle = SteamFriends()->DownloadClanActivityCounts(ClanIds.GetData(), ClanIds.Num());
 	if(CallbackHandle == k_uAPICallInvalid)
 	{
 		OnFailure.Broadcast();

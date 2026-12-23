@@ -22,11 +22,17 @@ bool USIK_VideoLibrary::GetOPFStringForApp(FSIK_AppId AppID, FString& OutString)
 	{
 		return false;
 	}
-	char* Buffer = new char[1024];
-	int* BufferSize = new int(1024);
-	bool bResult = SteamVideo()->GetOPFStringForApp(AppID.GetAppID(), Buffer, BufferSize);
-	OutString = Buffer;
-	delete[] Buffer;
+	int32 BufferSize = 1024;
+	TArray<char> Buffer;
+	Buffer.SetNumZeroed(BufferSize + 1);
+	bool bResult = SteamVideo()->GetOPFStringForApp(AppID.GetAppID(), Buffer.GetData(), &BufferSize);
+	if(!bResult && BufferSize >= Buffer.Num())
+	{
+		// The buffer was too small and Steam reported the size it needs
+		Buffer.SetNumZeroed(BufferSize + 1);
+		bResult = SteamVideo()->GetOPFStringForApp(AppID.GetAppID(), Buffer.GetData(), &BufferSize);
+	}
+	OutString = bResult ? FString(UTF8_TO_TCHAR(Buffer.GetData())) : FString();
 	return bResult;
 #else
 	return false;

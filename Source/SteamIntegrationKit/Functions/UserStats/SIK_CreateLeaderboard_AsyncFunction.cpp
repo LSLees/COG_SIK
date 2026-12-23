@@ -62,7 +62,7 @@ void USIK_CreateLeaderboard_AsyncFunction::Activate()
 	default:
 		DisplayType = k_ELeaderboardDisplayTypeNone;
 	}
-	CallbackHandle = SteamUserStats()->FindOrCreateLeaderboard(TCHAR_TO_ANSI(*Var_LeaderboardName), SortMethod, DisplayType);
+	CallbackHandle = SteamUserStats()->FindOrCreateLeaderboard(TCHAR_TO_UTF8(*Var_LeaderboardName), SortMethod, DisplayType);
 	if(CallbackHandle == k_uAPICallInvalid)
 	{
 		OnFailure.Broadcast(-1);

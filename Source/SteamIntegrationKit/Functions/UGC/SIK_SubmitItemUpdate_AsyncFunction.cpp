@@ -23,7 +23,7 @@ void USIK_SubmitItemUpdate_AsyncFunction::Activate()
         MarkAsGarbage();
         return;
     }
-    CallbackHandle = SteamUGC()->SubmitItemUpdate(Var_UgcUpdateHandle.GetUGCUpdateHandle(), TCHAR_TO_ANSI(*Var_ChangeNote));
+    CallbackHandle = SteamUGC()->SubmitItemUpdate(Var_UgcUpdateHandle.GetUGCUpdateHandle(), TCHAR_TO_UTF8(*Var_ChangeNote));
     if(CallbackHandle == k_uAPICallInvalid)
     {
         OnFailure.Broadcast(ESIK_Result::ResultFail, false);

@@ -24,15 +24,10 @@ void USIK_GetUGCFileDetails::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     if(Var_SteamId != -1)
     {
-        JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+        JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     }
-    JsonObject->SetNumberField(TEXT("ugcid"), Var_UgcId);
+    JsonObject->SetStringField(TEXT("ugcid"), LexToString(Var_UgcId));
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_GetUGCFileDetails::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

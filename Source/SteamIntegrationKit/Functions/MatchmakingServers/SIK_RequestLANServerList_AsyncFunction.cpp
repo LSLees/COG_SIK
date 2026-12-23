@@ -20,6 +20,9 @@ void USIK_RequestLANServerList_AsyncFunction::Activate()
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(!SteamMatchmakingServers())
 	{
+		OnFailure.Broadcast(ESIK_MatchMakingServerResponse::ServerFailedToRespond, TArray<FSIK_FoundServers>());
+		SetReadyToDestroy();
+		MarkAsGarbage();
 		return;
 	}
 	HServerListRequest Request = SteamMatchmakingServers()->RequestLANServerList(VarAppId.GetAppID(), this);
@@ -35,7 +38,7 @@ void USIK_RequestLANServerList_AsyncFunction::Activate()
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 void USIK_RequestLANServerList_AsyncFunction::ServerResponded(HServerListRequest hRequest, int iServer)
 {
-	UE_LOG(LogTemp, Warning, TEXT("ServerResponded"));
+	UE_LOG(LogTemp, Verbose, TEXT("ServerResponded"));
 	//Calculate the time from the start of the request
 	FDateTime DateTime = FDateTime::UtcNow();
 	const double CurrentTime = DateTime.ToUnixTimestamp();
@@ -49,7 +52,7 @@ void USIK_RequestLANServerList_AsyncFunction::ServerResponded(HServerListRequest
 
 void USIK_RequestLANServerList_AsyncFunction::ServerFailedToRespond(HServerListRequest hRequest, int iServer)
 {
-	UE_LOG(LogTemp, Warning, TEXT("ServerFailedToRespond"));
+	UE_LOG(LogTemp, Verbose, TEXT("ServerFailedToRespond"));
 	FDateTime DateTime = FDateTime::UtcNow();
 	const double CurrentTime = DateTime.ToUnixTimestamp();
 	const double TimeElapsed = CurrentTime - StartTime;

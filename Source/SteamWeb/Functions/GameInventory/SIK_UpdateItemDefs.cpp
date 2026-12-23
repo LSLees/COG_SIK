@@ -41,10 +41,5 @@ void USIK_UpdateItemDefs::Activate()
         ItemDefsArray.Add(MakeShareable(new FJsonValueObject(ItemDefObject)));
     }
     JsonObject->SetArrayField(TEXT("itemdefs"), ItemDefsArray);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_UpdateItemDefs::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }

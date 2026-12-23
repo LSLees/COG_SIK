@@ -31,7 +31,7 @@ void USIK_StartAssetTransaction::Activate()
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
     JsonObject->SetStringField(TEXT("key"), Var_Key);
     JsonObject->SetNumberField(TEXT("appid"), Var_AppId);
-    JsonObject->SetNumberField(TEXT("steamid"), Var_SteamId);
+    JsonObject->SetStringField(TEXT("steamid"), LexToString(Var_SteamId));
     JsonObject->SetStringField(TEXT("assetid0"), Var_AssetId0);
     JsonObject->SetNumberField(TEXT("assetquantity0"), Var_AssetQuantity0);
     JsonObject->SetStringField(TEXT("currency"), Var_Currency);
@@ -42,10 +42,5 @@ void USIK_StartAssetTransaction::Activate()
         JsonObject->SetStringField(TEXT("referrer"), Var_Referrer);
     }
     JsonObject->SetBoolField(TEXT("clientauth"), Var_ClientAuth);
-    FString Content;
-    TSharedRef<TJsonWriter<TCHAR>> Writer = TJsonWriterFactory<TCHAR>::Create(&Content);
-    FJsonSerializer::Serialize(JsonObject.ToSharedRef(), Writer);
-    Request->SetContentAsString(Content);
-    Request->OnProcessRequestComplete().BindUObject(this, &USIK_StartAssetTransaction::OnResponseReceived);
-    Request->ProcessRequest();
+    SendRequest(Request, JsonObject.ToSharedRef());
 }
