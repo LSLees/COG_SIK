@@ -9,8 +9,8 @@ public class SteamIntegrationKit : ModuleRules
 	{
 		PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
 		
-		//Always change this to true if you want to use the engine steam subsystem which you would need normally for using the Github version of the plugin
-		bool bUseEngineSteam = false;
+		//true: uses the Steam subsystem and SDK that ship with the engine, with no extra setup. false: needs the SteamSdk module that ships with the Marketplace version of the plugin
+		bool bUseEngineSteam = true;
 		
 		PublicIncludePaths.AddRange(
 			new string[] {

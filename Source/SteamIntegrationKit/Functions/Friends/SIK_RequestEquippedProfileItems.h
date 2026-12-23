@@ -28,7 +28,7 @@ private:
 	virtual void Activate() override;
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	SteamAPICall_t m_CallbackHandle;
-#if !WITH_ENGINE_STEAM
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 	CCallResult<USIK_RequestEquippedProfileItems, EquippedProfileItems_t> m_Callback;
 	void OnRequestEquippedProfileItems(EquippedProfileItems_t* EquippedProfileItemsResponse, bool bIOFailure);
 #endif

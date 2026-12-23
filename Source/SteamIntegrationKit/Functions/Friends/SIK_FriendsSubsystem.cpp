@@ -26,7 +26,9 @@ USIK_FriendsSubsystem::USIK_FriendsSubsystem()
 		m_CallbackGameServerChangeRequested.Register(this, &USIK_FriendsSubsystem::OnGameServerChangeRequestedCallback);
 		m_CallbackJoinClanChatRoomCompletionResult.Register(this, &USIK_FriendsSubsystem::OnJoinClanChatRoomCompletionResultCallback);
 		m_CallbackPersonaStateChange.Register(this, &USIK_FriendsSubsystem::OnPersonaStateChangeCallback);
+#if SIK_WITH_STEAM_PERSONA_NAME_RESPONSE
 		m_CallbackSetPersonaNameResponse.Register(this, &USIK_FriendsSubsystem::OnSetPersonaNameResponseCallback);
+#endif
 		m_CallbackClanOfficerList.Register(this, &USIK_FriendsSubsystem::OnClanOfficerListCallback);
 
 		if(IsRunningDedicatedServer())
@@ -47,7 +49,9 @@ USIK_FriendsSubsystem::USIK_FriendsSubsystem()
 			m_CallbackGameServerChangeRequested.SetGameserverFlag();
 			m_CallbackJoinClanChatRoomCompletionResult.SetGameserverFlag();
 			m_CallbackPersonaStateChange.SetGameserverFlag();
+#if SIK_WITH_STEAM_PERSONA_NAME_RESPONSE
 			m_CallbackSetPersonaNameResponse.SetGameserverFlag();
+#endif
 			m_CallbackClanOfficerList.SetGameserverFlag();
 		}
 	}
@@ -73,7 +77,9 @@ USIK_FriendsSubsystem::~USIK_FriendsSubsystem()
 	m_CallbackGameServerChangeRequested.Unregister();
 	m_CallbackJoinClanChatRoomCompletionResult.Unregister();
 	m_CallbackPersonaStateChange.Unregister();
+#if SIK_WITH_STEAM_PERSONA_NAME_RESPONSE
 	m_CallbackSetPersonaNameResponse.Unregister();
+#endif
 	m_CallbackClanOfficerList.Unregister();
 #endif
 }
@@ -228,6 +234,7 @@ void USIK_FriendsSubsystem::OnPersonaStateChangeCallback(PersonaStateChange_t* p
 	});
 }
 
+#if SIK_WITH_STEAM_PERSONA_NAME_RESPONSE
 void USIK_FriendsSubsystem::OnSetPersonaNameResponseCallback(SetPersonaNameResponse_t* pParam)
 {
 	auto Param = *pParam;
@@ -236,6 +243,7 @@ void USIK_FriendsSubsystem::OnSetPersonaNameResponseCallback(SetPersonaNameRespo
 		OnSetPersonaNameResponse.Broadcast(static_cast<ESIK_Result>(Param.m_result), Param.m_bLocalSuccess, Param.m_bSuccess);
 	});
 }
+#endif
 
 void USIK_FriendsSubsystem::OnClanOfficerListCallback(ClanOfficerListResponse_t* ClanOfficerListResponse)
 {

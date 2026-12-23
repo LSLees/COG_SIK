@@ -2,24 +2,18 @@
 
 
 #include "SIK_TimelineLibrary.h"
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
-#if WITH_ENGINE_STEAM
-#else
-#include "isteamtimeline.h"
-#endif
-#endif
 
 void USIK_TimelineLibrary::SetTimelineStateDescription(FString pchDescription, float flTimeDelta)
 {
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
-#if WITH_ENGINE_STEAM
+#if !SIK_WITH_STEAM_TIMELINE
 	UE_LOG(LogTemp, Warning, TEXT("Steam Integration Kit: SetTimelineStateDescription is not available with Github version of the plugin as the SDK Version is older than 1.60"));
 #else
 	if(!SteamTimeline())
 	{
 		return;
 	}
-	SteamTimeline()->SetTimelineStateDescription(TCHAR_TO_ANSI(*pchDescription), flTimeDelta);
+	SIKSteamCompat::SetTimelineStateDescription(SteamTimeline(), TCHAR_TO_ANSI(*pchDescription), flTimeDelta, 0);
 #endif
 #endif
 }
@@ -27,14 +21,14 @@ void USIK_TimelineLibrary::SetTimelineStateDescription(FString pchDescription, f
 void USIK_TimelineLibrary::ClearTimelineStateDescription(float flTimeDelta)
 {
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
-#if WITH_ENGINE_STEAM
+#if !SIK_WITH_STEAM_TIMELINE
 	UE_LOG(LogTemp, Warning, TEXT("Steam Integration Kit: SetTimelineStateDescription is not available with Github version of the plugin as the SDK Version is older than 1.60"));
 #else
 	if(!SteamTimeline())
 	{
 		return;
 	}
-	SteamTimeline()->ClearTimelineStateDescription(flTimeDelta);
+	SIKSteamCompat::ClearTimelineStateDescription(SteamTimeline(), flTimeDelta, 0);
 #endif
 #endif
 }
@@ -43,14 +37,14 @@ void USIK_TimelineLibrary::AddTimelineEvent(FString pchIcon, FString pchTitle, F
 	float flStartOffsetSeconds, float flDurationSecondsm, TEnumAsByte<ESIK_TimelineEventClipPriority> ePossibleClip)
 {
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
-#if WITH_ENGINE_STEAM
+#if !SIK_WITH_STEAM_TIMELINE
 	UE_LOG(LogTemp, Warning, TEXT("Steam Integration Kit: SetTimelineStateDescription is not available with Github version of the plugin as the SDK Version is older than 1.60"));
 #else
 	if(!SteamTimeline())
 	{
 		return;
 	}
-	SteamTimeline()->AddTimelineEvent(TCHAR_TO_ANSI(*pchIcon), TCHAR_TO_ANSI(*pchTitle), TCHAR_TO_ANSI(*pchDescription), unPriority, flStartOffsetSeconds, flDurationSecondsm, static_cast<ETimelineEventClipPriority>(ePossibleClip.GetValue()));
+	SIKSteamCompat::AddTimelineEvent(SteamTimeline(), TCHAR_TO_ANSI(*pchIcon), TCHAR_TO_ANSI(*pchTitle), TCHAR_TO_ANSI(*pchDescription), unPriority, flStartOffsetSeconds, flDurationSecondsm, static_cast<ETimelineEventClipPriority>(ePossibleClip.GetValue()), 0);
 #endif
 #endif
 }
@@ -58,7 +52,7 @@ void USIK_TimelineLibrary::AddTimelineEvent(FString pchIcon, FString pchTitle, F
 void USIK_TimelineLibrary::SetTimelineGameMode(TEnumAsByte<ESIK_TimelineGameMode> eMode)
 {
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
-#if WITH_ENGINE_STEAM
+#if !SIK_WITH_STEAM_TIMELINE
 	UE_LOG(LogTemp, Warning, TEXT("Steam Integration Kit: SetTimelineStateDescription is not available with Github version of the plugin as the SDK Version is older than 1.60"));
 #else
 	if(!SteamTimeline())

@@ -139,6 +139,8 @@ private:
 	STEAM_CALLBACK_MANUAL(USIK_FriendsSubsystem, OnGameServerChangeRequestedCallback, GameServerChangeRequested_t, m_CallbackGameServerChangeRequested);
 	STEAM_CALLBACK_MANUAL(USIK_FriendsSubsystem, OnJoinClanChatRoomCompletionResultCallback, JoinClanChatRoomCompletionResult_t, m_CallbackJoinClanChatRoomCompletionResult);
 	STEAM_CALLBACK_MANUAL(USIK_FriendsSubsystem, OnPersonaStateChangeCallback, PersonaStateChange_t, m_CallbackPersonaStateChange);
+#if SIK_WITH_STEAM_PERSONA_NAME_RESPONSE
 	STEAM_CALLBACK_MANUAL(USIK_FriendsSubsystem, OnSetPersonaNameResponseCallback, SetPersonaNameResponse_t, m_CallbackSetPersonaNameResponse);
+#endif
 #endif
 };

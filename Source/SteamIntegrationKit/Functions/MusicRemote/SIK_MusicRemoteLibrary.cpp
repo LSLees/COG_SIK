@@ -7,7 +7,7 @@
 
 bool USIK_MusicRemoteLibrary::ActivationSuccess(bool bValue)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -20,7 +20,7 @@ bool USIK_MusicRemoteLibrary::ActivationSuccess(bool bValue)
 
 bool USIK_MusicRemoteLibrary::IsCurrentMusicRemote()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -33,7 +33,7 @@ bool USIK_MusicRemoteLibrary::IsCurrentMusicRemote()
 
 bool USIK_MusicRemoteLibrary::CurrentEntryDidChange()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -46,7 +46,7 @@ bool USIK_MusicRemoteLibrary::CurrentEntryDidChange()
 
 bool USIK_MusicRemoteLibrary::CurrentEntryIsAvailable(bool bAvailable)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -59,7 +59,7 @@ bool USIK_MusicRemoteLibrary::CurrentEntryIsAvailable(bool bAvailable)
 
 bool USIK_MusicRemoteLibrary::CurrentEntryWillChange()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -72,7 +72,7 @@ bool USIK_MusicRemoteLibrary::CurrentEntryWillChange()
 
 bool USIK_MusicRemoteLibrary::DeregisterSteamMusicRemote()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -85,7 +85,7 @@ bool USIK_MusicRemoteLibrary::DeregisterSteamMusicRemote()
 
 bool USIK_MusicRemoteLibrary::EnableLooped(bool bEnable)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -98,7 +98,7 @@ bool USIK_MusicRemoteLibrary::EnableLooped(bool bEnable)
 
 bool USIK_MusicRemoteLibrary::EnablePlaylists(bool bEnable)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -111,7 +111,7 @@ bool USIK_MusicRemoteLibrary::EnablePlaylists(bool bEnable)
 
 bool USIK_MusicRemoteLibrary::EnablePlayNext(bool bEnable)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -124,7 +124,7 @@ bool USIK_MusicRemoteLibrary::EnablePlayNext(bool bEnable)
 
 bool USIK_MusicRemoteLibrary::EnablePlayPrevious(bool bEnable)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -137,7 +137,7 @@ bool USIK_MusicRemoteLibrary::EnablePlayPrevious(bool bEnable)
 
 bool USIK_MusicRemoteLibrary::EnableQueue(bool bEnable)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -150,7 +150,7 @@ bool USIK_MusicRemoteLibrary::EnableQueue(bool bEnable)
 
 bool USIK_MusicRemoteLibrary::EnableShuffled(bool bEnable)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -163,7 +163,7 @@ bool USIK_MusicRemoteLibrary::EnableShuffled(bool bEnable)
 
 bool USIK_MusicRemoteLibrary::PlaylistDidChange()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -176,7 +176,7 @@ bool USIK_MusicRemoteLibrary::PlaylistDidChange()
 
 bool USIK_MusicRemoteLibrary::PlaylistWillChange()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -189,7 +189,7 @@ bool USIK_MusicRemoteLibrary::PlaylistWillChange()
 
 bool USIK_MusicRemoteLibrary::QueueDidChange()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -202,7 +202,7 @@ bool USIK_MusicRemoteLibrary::QueueDidChange()
 
 bool USIK_MusicRemoteLibrary::QueueWillChange()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -215,7 +215,7 @@ bool USIK_MusicRemoteLibrary::QueueWillChange()
 
 bool USIK_MusicRemoteLibrary::RegisterSteamMusicRemote(const FString& Name)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -228,7 +228,7 @@ bool USIK_MusicRemoteLibrary::RegisterSteamMusicRemote(const FString& Name)
 
 bool USIK_MusicRemoteLibrary::ResetPlaylistEntries()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -241,7 +241,7 @@ bool USIK_MusicRemoteLibrary::ResetPlaylistEntries()
 
 bool USIK_MusicRemoteLibrary::ResetQueueEntries()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -254,7 +254,7 @@ bool USIK_MusicRemoteLibrary::ResetQueueEntries()
 
 bool USIK_MusicRemoteLibrary::SetCurrentPlaylistEntry(int32 nID)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -267,7 +267,7 @@ bool USIK_MusicRemoteLibrary::SetCurrentPlaylistEntry(int32 nID)
 
 bool USIK_MusicRemoteLibrary::SetCurrentQueueEntry(int32 nID)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -280,7 +280,7 @@ bool USIK_MusicRemoteLibrary::SetCurrentQueueEntry(int32 nID)
 
 bool USIK_MusicRemoteLibrary::SetDisplayName(const FString& DisplayName)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -293,7 +293,7 @@ bool USIK_MusicRemoteLibrary::SetDisplayName(const FString& DisplayName)
 
 bool USIK_MusicRemoteLibrary::SetPlaylistEntry(int32 nID, int32 nPosition, const FString& EntryText)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -306,7 +306,7 @@ bool USIK_MusicRemoteLibrary::SetPlaylistEntry(int32 nID, int32 nPosition, const
 
 bool USIK_MusicRemoteLibrary::SetPNGIcon_64x64(TArray<uint8> PNGData)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -319,7 +319,7 @@ bool USIK_MusicRemoteLibrary::SetPNGIcon_64x64(TArray<uint8> PNGData)
 
 bool USIK_MusicRemoteLibrary::SetQueueEntry(int32 nID, int32 nPosition, const FString& EntryText)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -332,7 +332,7 @@ bool USIK_MusicRemoteLibrary::SetQueueEntry(int32 nID, int32 nPosition, const FS
 
 bool USIK_MusicRemoteLibrary::UpdateCurrentEntryCoverArt(TArray<uint8> PNGData)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -345,7 +345,7 @@ bool USIK_MusicRemoteLibrary::UpdateCurrentEntryCoverArt(TArray<uint8> PNGData)
 
 bool USIK_MusicRemoteLibrary::UpdateCurrentEntryElapsedSeconds(int32 nValue)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -358,7 +358,7 @@ bool USIK_MusicRemoteLibrary::UpdateCurrentEntryElapsedSeconds(int32 nValue)
 
 bool USIK_MusicRemoteLibrary::UpdateCurrentEntryText(const FString& Text)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -371,7 +371,7 @@ bool USIK_MusicRemoteLibrary::UpdateCurrentEntryText(const FString& Text)
 
 bool USIK_MusicRemoteLibrary::UpdateLooped(bool bLooped)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -384,7 +384,7 @@ bool USIK_MusicRemoteLibrary::UpdateLooped(bool bLooped)
 
 bool USIK_MusicRemoteLibrary::UpdatePlaybackStatus(TEnumAsByte<ESIK_AudioPlayback_Status> Status)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -397,7 +397,7 @@ bool USIK_MusicRemoteLibrary::UpdatePlaybackStatus(TEnumAsByte<ESIK_AudioPlaybac
 
 bool USIK_MusicRemoteLibrary::UpdateShuffled(bool bShuffled)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;
@@ -410,7 +410,7 @@ bool USIK_MusicRemoteLibrary::UpdateShuffled(bool bShuffled)
 
 bool USIK_MusicRemoteLibrary::UpdateVolume(float flValue)
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	if(!SteamMusicRemote())
 	{
 		return false;

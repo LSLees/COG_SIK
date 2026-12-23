@@ -7,11 +7,14 @@
 #include "OnlineSubsystemSteam.h"
 #include "OnlineSubsystemUtils.h"
 #include "SIK_SharedFile.h"
+#include "Async/Async.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
 #include "Interfaces/OnlineSessionInterface.h"
 #if !WITH_ENGINE_STEAM
 #include "OnlineSubsystemSteam/Private/OnlineSessionInterfaceSteam.h"
 #endif
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if WITH_STEAMKIT && !WITH_ENGINE_STEAM
 #include <isteammatchmaking.h>
 #include <isteamuser.h>
 #include <steam_api_common.h>
@@ -32,12 +35,22 @@ USIK_SessionsSubsystem::USIK_SessionsSubsystem()
 		if (IOnlineSessionPtr SessionPtr = OnlineSub->GetSessionInterface())
 		{
 			SessionPtr->AddOnSessionUserInviteAcceptedDelegate_Handle(FOnSessionUserInviteAcceptedDelegate::CreateUObject(this, &USIK_SessionsSubsystem::Func_OnSessionUserInviteAccepted));
+#if WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE
+			SessionPtr->OnCreateSessionCompleteDelegates.AddUObject(this, &USIK_SessionsSubsystem::TrackCreatedSession);
+			SessionPtr->OnJoinSessionCompleteDelegates.AddUObject(this, &USIK_SessionsSubsystem::TrackJoinedSession);
+#endif
 		}
 	}
+#if WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE
+	m_CallbackLobbyEnter.Register(this, &USIK_SessionsSubsystem::OnLobbyEnterCallback);
+#endif
 }
 
 USIK_SessionsSubsystem::~USIK_SessionsSubsystem()
 {
+#if WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE
+	m_CallbackLobbyEnter.Unregister();
+#endif
 #if !WITH_ENGINE_STEAM
 	if(	IOnlineSubsystem* OnlineSub = IOnlineSubsystem::Get(STEAM_SUBSYSTEM))
 	{
@@ -52,6 +65,40 @@ USIK_SessionsSubsystem::~USIK_SessionsSubsystem()
 #endif
 }
 
+#if WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE
+void USIK_SessionsSubsystem::TrackCreatedSession(FName SessionName, bool bWasSuccessful)
+{
+	if(bWasSuccessful)
+	{
+		TrackedSessionNames.AddUnique(SessionName);
+	}
+}
+
+void USIK_SessionsSubsystem::TrackJoinedSession(FName SessionName, EOnJoinSessionCompleteResult::Type Result)
+{
+	if(Result == EOnJoinSessionCompleteResult::Success)
+	{
+		TrackedSessionNames.AddUnique(SessionName);
+	}
+}
+
+void USIK_SessionsSubsystem::OnLobbyEnterCallback(LobbyEnter_t* pParam)
+{
+	if(pParam->m_EChatRoomEnterResponse != static_cast<uint32>(k_EChatRoomEnterResponseSuccess))
+	{
+		return;
+	}
+	const int64 LobbyId = static_cast<int64>(pParam->m_ulSteamIDLobby);
+	TWeakObjectPtr<USIK_SessionsSubsystem> WeakThis(this);
+	AsyncTask(ENamedThreads::GameThread, [WeakThis, LobbyId]()
+	{
+		if(USIK_SessionsSubsystem* Self = WeakThis.Get())
+		{
+			Self->TrackedLobbyIds.AddUnique(LobbyId);
+		}
+	});
+}
+#endif
 
 TArray<FSIK_CurrentSessionInfo> USIK_SessionsSubsystem::GetAllJoinedSessionsAndLobbies(UObject* Context)
 {
@@ -155,8 +202,66 @@ TArray<FSIK_CurrentSessionInfo> USIK_SessionsSubsystem::GetAllJoinedSessionsAndL
 		}
 	}
 	return SessionNames;
+#elif ONLINESUBSYSTEMSTEAM_PACKAGE
+	TArray<FSIK_CurrentSessionInfo> Sessions;
+	UWorld* World = Context ? Context->GetWorld() : nullptr;
+	if(!World)
+	{
+		return Sessions;
+	}
+	const UGameInstance* GameInstance = World->GetGameInstance();
+	const USIK_SessionsSubsystem* Tracker = GameInstance ? GameInstance->GetSubsystem<USIK_SessionsSubsystem>() : nullptr;
+
+	// Sessions made through the online subsystem, looked up by name.
+	if(IOnlineSubsystem* OnlineSub = Online::GetSubsystem(World, STEAM_SUBSYSTEM))
+	{
+		if(IOnlineSessionPtr SessionPtr = OnlineSub->GetSessionInterface())
+		{
+			TArray<FName> Names = { FName(TEXT("GameSession")), FName(TEXT("PartySession")) };
+			if(Tracker)
+			{
+				for(const FName& Name : Tracker->TrackedSessionNames)
+				{
+					Names.AddUnique(Name);
+				}
+			}
+			for(const FName& Name : Names)
+			{
+				const FNamedOnlineSession* Session = SessionPtr->GetNamedSession(Name);
+				if(Session && Session->SessionInfo.IsValid() && Session->SessionInfo->GetSessionId().IsValid())
+				{
+					const FString SessionId = Session->SessionInfo->GetSessionId().ToString();
+					Sessions.Add(FSIK_CurrentSessionInfo(Name.ToString(), FSIK_SteamId(SessionId)));
+				}
+			}
+		}
+	}
+
+	// Lobbies made directly through the Steam SDK nodes, if the user is still a member.
+	if(Tracker && SteamMatchmaking() && SteamUser())
+	{
+		const CSteamID OurSteamID = SteamUser()->GetSteamID();
+		for(const int64 TrackedId : Tracker->TrackedLobbyIds)
+		{
+			const FSIK_SteamId LobbyId(TrackedId);
+			if(Sessions.ContainsByPredicate([&LobbyId](const FSIK_CurrentSessionInfo& Info) { return Info.LobbyId.Result == LobbyId.Result; }))
+			{
+				continue;
+			}
+			const CSteamID SteamLobbyId = LobbyId.GetSteamID();
+			const int32 NumMembers = SteamMatchmaking()->GetNumLobbyMembers(SteamLobbyId);
+			for(int32 MemberIdx = 0; MemberIdx < NumMembers; MemberIdx++)
+			{
+				if(SteamMatchmaking()->GetLobbyMemberByIndex(SteamLobbyId, MemberIdx) == OurSteamID)
+				{
+					Sessions.Add(FSIK_CurrentSessionInfo(TEXT("SDK_Lobby"), LobbyId));
+					break;
+				}
+			}
+		}
+	}
+	return Sessions;
 #else
-	UE_LOG(LogTemp, Error, TEXT("GetAllJoinedSessionsAndLobbies is not supported in GitHub version"));
 	return TArray<FSIK_CurrentSessionInfo>();
 #endif
 }

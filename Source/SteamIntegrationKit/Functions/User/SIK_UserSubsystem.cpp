@@ -12,7 +12,7 @@ USIK_UserSubsystem::USIK_UserSubsystem()
 	m_CallbackDurationControl.Register(this, &USIK_UserSubsystem::OnDurationControl);
 	m_CallbackGameWebCallback.Register(this, &USIK_UserSubsystem::OnGameWebCallback);
 	m_CallbackGetAuthSessionTicketResponse.Register(this, &USIK_UserSubsystem::OnGetAuthSessionTicketResponse);
-#if !WITH_ENGINE_STEAM
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 	m_CallbackGetTicketForWebApiResponse.Register(this, &USIK_UserSubsystem::OnGetTicketForWebApiResponse);
 #endif
 	m_CallbackIPCFailure.Register(this, &USIK_UserSubsystem::OnIPCFailure);
@@ -30,7 +30,7 @@ USIK_UserSubsystem::USIK_UserSubsystem()
 	m_CallbackDurationControl.SetGameserverFlag();
 	m_CallbackGameWebCallback.SetGameserverFlag();
 	m_CallbackGetAuthSessionTicketResponse.SetGameserverFlag();
-#if !WITH_ENGINE_STEAM
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 	m_CallbackGetTicketForWebApiResponse.SetGameserverFlag();
 #endif
 	m_CallbackIPCFailure.SetGameserverFlag();
@@ -53,7 +53,7 @@ USIK_UserSubsystem::~USIK_UserSubsystem()
 	m_CallbackDurationControl.Unregister();
 	m_CallbackGameWebCallback.Unregister();
 	m_CallbackGetAuthSessionTicketResponse.Unregister();
-#if !WITH_ENGINE_STEAM
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 	m_CallbackGetTicketForWebApiResponse.Unregister();
 #endif
 	m_CallbackIPCFailure.Unregister();
@@ -108,7 +108,7 @@ void USIK_UserSubsystem::OnGetAuthSessionTicketResponse(GetAuthSessionTicketResp
 	});
 }
 
-#if !WITH_ENGINE_STEAM || ENGINE_MINOR_VERSION > 3
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 void USIK_UserSubsystem::OnGetTicketForWebApiResponse(GetTicketForWebApiResponse_t *pParam)
 {
 	auto Param = *pParam;

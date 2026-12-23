@@ -8,7 +8,7 @@
 
 USIK_MusicRemoteSubsystem::USIK_MusicRemoteSubsystem()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	m_CallbackMusicPlayerRemoteToFront.Register(this, &USIK_MusicRemoteSubsystem::OnMusicPlayerRemoteToFrontCallbck);
 	m_CallbackMusicPlayerRemoteWillActivate.Register(this, &USIK_MusicRemoteSubsystem::OnMusicPlayerRemoteWillActivateCallbck);
 	m_CallbackMusicPlayerRemoteWillDeactivate.Register(this, &USIK_MusicRemoteSubsystem::OnMusicPlayerRemoteWillDeactivateCallbck);
@@ -47,7 +47,7 @@ USIK_MusicRemoteSubsystem::USIK_MusicRemoteSubsystem()
 
 USIK_MusicRemoteSubsystem::~USIK_MusicRemoteSubsystem()
 {
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	m_CallbackMusicPlayerRemoteToFront.Unregister();
 	m_CallbackMusicPlayerRemoteWillActivate.Unregister();
 	m_CallbackMusicPlayerRemoteWillDeactivate.Unregister();
@@ -65,7 +65,7 @@ USIK_MusicRemoteSubsystem::~USIK_MusicRemoteSubsystem()
 #endif
 }
 
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 void USIK_MusicRemoteSubsystem::OnMusicPlayerRemoteToFrontCallbck(MusicPlayerRemoteToFront_t* pParam)
 {
 	auto Param = *pParam;

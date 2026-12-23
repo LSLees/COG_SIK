@@ -118,7 +118,7 @@ TArray<uint8> USIK_GameServerLibrary::GetAuthSessionTicket()
 	IPAddr.SetIPv4(0,0);
 	Identity.SetIPAddr(IPAddr);
 	uint32 TicketSize;
-#if !WITH_ENGINE_STEAM || ENGINE_MINOR_VERSION > 3
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 	TicketSize = SteamGameServer()->GetAuthSessionTicket(Ticket, cbMaxTicket, pcbTicket, &Identity);
 #else
 	TicketSize = SteamGameServer()->GetAuthSessionTicket(Ticket, cbMaxTicket, &TicketSize);

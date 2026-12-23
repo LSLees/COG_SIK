@@ -82,7 +82,7 @@ private:
 	STEAM_CALLBACK_MANUAL(USIK_UserSubsystem, OnDurationControl, DurationControl_t, m_CallbackDurationControl);
 	STEAM_CALLBACK_MANUAL(USIK_UserSubsystem, OnGameWebCallback, GameWebCallback_t, m_CallbackGameWebCallback);
 	STEAM_CALLBACK_MANUAL(USIK_UserSubsystem, OnGetAuthSessionTicketResponse, GetAuthSessionTicketResponse_t, m_CallbackGetAuthSessionTicketResponse);
-#if WITH_ENGINE_STEAM && ENGINE_MINOR_VERSION <= 3
+#if WITH_ENGINE_STEAM && (ENGINE_MAJOR_VERSION < 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION <= 3))
 #else
 	STEAM_CALLBACK_MANUAL(USIK_UserSubsystem, OnGetTicketForWebApiResponse, GetTicketForWebApiResponse_t, m_CallbackGetTicketForWebApiResponse);
 #endif

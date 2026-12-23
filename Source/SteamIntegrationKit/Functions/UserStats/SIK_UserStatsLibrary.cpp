@@ -171,7 +171,7 @@ bool USIK_UserStatsLibrary::CacheCurrentStats()
 	{
 		return false;
 	}
-	return SteamUserStats()->RequestCurrentStats();
+	return SIKSteamCompat::RequestCurrentStats(SteamUserStats(), 0);
 #else
 	return false;
 #endif
@@ -453,7 +453,7 @@ bool USIK_UserStatsLibrary::RequestCurrentStats()
 	{
 		return false;
 	}
-	return SteamUserStats()->RequestCurrentStats();
+	return SIKSteamCompat::RequestCurrentStats(SteamUserStats(), 0);
 #else
 	return false;
 #endif

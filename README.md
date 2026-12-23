@@ -16,6 +16,15 @@
 - [Video Playlist](https://youtu.be/BhjRKwfacyw)
 - [Documentation](https://sik.betide.studio)
 
+<h2>🎮 Supported Versions</h2>
+
+- Targets Unreal Engine 5.8 and 5.9. The .uplugin sets no `EngineVersion`, so neither version is excluded; build the plugin from source for the engine you use.
+- Steamworks SDK differences are detected at compile time (see **Source/SteamIntegrationKit/Public/SIK_SteamCompat.h**):
+  - **Music Remote**: Valve removed it in SDK 1.63. The nodes still exist but are deprecated; on newer SDKs they do nothing and return false.
+  - **Request Current Stats / Cache Current Stats**: removed in SDK 1.61, because Steam now syncs stats before the game starts. On newer SDKs the nodes only report whether the user is logged on, and they no longer trigger the User Stats Received event.
+  - **Set Steam Persona Name / Get Steam User Restrictions**: removed in SDK 1.62. On newer SDKs the first always fails and the second returns 0 (no known restriction).
+  - **Timeline**: needs SDK 1.60 or newer.
+
 <h2>🧐 SDK Interfaces Exposed</h2>
 
 - Apps
@@ -27,12 +36,13 @@
 - Matchmaking
 - Matchmaking Servers
 - Music
-- Music Remote
+- Music Remote (SDK 1.62 and older)
 - Networking
 - Networking Utils
 - Parties
 - Remote Storage
 - Screenshots
+- Timeline (SDK 1.60 and newer)
 - User Generated Content (UGC)
 - User
 - User Stats
@@ -40,7 +50,7 @@
 
 <h2>🛠️ Installation Steps:</h2>
 
-- Make sure to change `bUseEngineSteam` to true because Marketplace version uses it's own Subsystem and SDK but this uses the Engine's Steam Plugin. It's present in **Source/SteamIntegrationKit/SteamIntegrationKit.Build.cs**.
+- This version uses the Engine's Steam Plugin and SDK by default, so no separate Steam SDK is needed. Marketplace version uses it's own Subsystem and SDK; to build against those instead, set `bUseEngineSteam` to false in **Source/SteamIntegrationKit/SteamIntegrationKit.Build.cs**.
 
 <h2>🍰 Contribution Guidelines:</h2>
 

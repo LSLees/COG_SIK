@@ -22,7 +22,12 @@ void USIK_RequestEquippedProfileItems::Activate()
 		MarkAsGarbage();
 		return;
 	}
-	m_CallbackHandle = SteamFriends()->RequestUserInformation(m_SteamId.GetSteamID(), true);
+#if WITH_ENGINE_STEAM && (ENGINE_MAJOR_VERSION < 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION <= 3))
+	OnFailure.Broadcast(ESIK_Result::ResultFail, FSIK_SteamId(), false, false, false, false);
+	SetReadyToDestroy();
+	MarkAsGarbage();
+#else
+	m_CallbackHandle = SteamFriends()->RequestEquippedProfileItems(m_SteamId.GetSteamID());
 	if(m_CallbackHandle == k_uAPICallInvalid)
 	{
 		OnFailure.Broadcast(ESIK_Result::ResultFail, FSIK_SteamId(), false, false, false, false);
@@ -30,7 +35,6 @@ void USIK_RequestEquippedProfileItems::Activate()
 		MarkAsGarbage();
 		return;
 	}
-#if !WITH_ENGINE_STEAM
 	m_Callback.Set(m_CallbackHandle, this, &USIK_RequestEquippedProfileItems::OnRequestEquippedProfileItems);
 #endif
 #else
@@ -41,7 +45,7 @@ void USIK_RequestEquippedProfileItems::Activate()
 }
 
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
-#if !WITH_ENGINE_STEAM
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 void USIK_RequestEquippedProfileItems::OnRequestEquippedProfileItems(EquippedProfileItems_t* EquippedProfileItemsResponse, bool bIOFailure)
 {
 	auto Param = *EquippedProfileItemsResponse;

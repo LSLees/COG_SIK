@@ -56,5 +56,13 @@ public:
 	UFUNCTION(BlueprintCallable, DisplayName="Is SIK Active", Category="Steam Integration Kit || Game Functions || Sessions", meta=( WorldContext = "Context" ))
 	static bool IsSIKActive(UObject* Context);
 
-	
+private:
+#if WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE
+	// The engine keeps its session list private, so remember what was created or joined.
+	void TrackCreatedSession(FName SessionName, bool bWasSuccessful);
+	void TrackJoinedSession(FName SessionName, EOnJoinSessionCompleteResult::Type Result);
+	TArray<FName> TrackedSessionNames;
+	TArray<int64> TrackedLobbyIds;
+	STEAM_CALLBACK_MANUAL(USIK_SessionsSubsystem, OnLobbyEnterCallback, LobbyEnter_t, m_CallbackLobbyEnter);
+#endif
 };

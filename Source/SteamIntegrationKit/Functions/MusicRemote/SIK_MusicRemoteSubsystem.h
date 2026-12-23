@@ -33,50 +33,50 @@ public:
 	USIK_MusicRemoteSubsystem();
 	~USIK_MusicRemoteSubsystem();
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerRemoteToFront OnMusicPlayerRemoteToFront;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerRemoteWillActivate OnMusicPlayerRemoteWillActivate;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerRemoteWillDeactivate OnMusicPlayerRemoteWillDeactivate;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerSelectsPlaylistEntry OnMusicPlayerSelectsPlaylistEntry;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerSelectsQueueEntry OnMusicPlayerSelectsQueueEntry;
 	
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerWantsLooped OnMusicPlayerWantsLooped;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerWantsPause OnMusicPlayerWantsPause;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerWantsPlayingRepeatStatus OnMusicPlayerWantsPlayingRepeatStatus;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerWantsPlayNext OnMusicPlayerWantsPlayNext;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerWantsPlayPrevious OnMusicPlayerWantsPlayPrevious;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerWantsPlay OnMusicPlayerWantsPlay;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerWantsShuffled OnMusicPlayerWantsShuffled;
 	
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerWantsVolume OnMusicPlayerWantsVolume;
 
-	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote")
+	UPROPERTY(BlueprintAssignable, Category = "Steam Integration Kit || SDK Functions || Music Remote", meta = (DeprecatedProperty, DeprecationMessage = "Valve removed ISteamMusicRemote in Steamworks SDK 1.63. This event never fires on newer SDKs."))
 	FOnMusicPlayerWillQuit OnMusicPlayerWillQuit;
 
 private:
-#if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
+#if SIK_WITH_STEAM_MUSIC_REMOTE
 	STEAM_CALLBACK_MANUAL(USIK_MusicRemoteSubsystem, OnMusicPlayerRemoteToFrontCallbck, MusicPlayerRemoteToFront_t, m_CallbackMusicPlayerRemoteToFront);
 	STEAM_CALLBACK_MANUAL(USIK_MusicRemoteSubsystem, OnMusicPlayerRemoteWillActivateCallbck, MusicPlayerRemoteWillActivate_t, m_CallbackMusicPlayerRemoteWillActivate);
 	STEAM_CALLBACK_MANUAL(USIK_MusicRemoteSubsystem, OnMusicPlayerRemoteWillDeactivateCallbck, MusicPlayerRemoteWillDeactivate_t, m_CallbackMusicPlayerRemoteWillDeactivate);

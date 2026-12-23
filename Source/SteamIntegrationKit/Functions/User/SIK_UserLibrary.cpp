@@ -191,7 +191,7 @@ int32 USIK_UserLibrary::GetAuthSessionTicket(TArray<uint8>& Ticket, FSIK_SteamNe
 	uint8 AuthToken[1024];
 	uint32 AuthTokenSize = 0;
 	Ticket.SetNum(1024);
-#if !WITH_ENGINE_STEAM || ENGINE_MINOR_VERSION > 3
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 	Result = SteamUser()->GetAuthSessionTicket(AuthToken, UE_ARRAY_COUNT(AuthToken), &AuthTokenSize, LocalCheckForSteamNetworkingIdentity ? nullptr : &SteamNetworkingIdentity);
 	Ticket.SetNum(AuthTokenSize);
 	FMemory::Memcpy(Ticket.GetData(), AuthToken, AuthTokenSize);
@@ -213,7 +213,7 @@ int32 USIK_UserLibrary::GetAuthTicketForWebApi(FString Identity)
 	{
 		return 0;
 	}
-#if !WITH_ENGINE_STEAM || ENGINE_MINOR_VERSION > 3
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 	return SteamUser()->GetAuthTicketForWebApi(TCHAR_TO_ANSI(*Identity));
 #else
 	return 0;

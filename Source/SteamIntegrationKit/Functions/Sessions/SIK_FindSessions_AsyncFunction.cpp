@@ -41,7 +41,7 @@ void USIK_FindSessions_AsyncFunction::FindSession()
 			SessionSearch->MaxSearchResults = I_MaxResults;
 			if(E_MatchType == ESMatchType::MT_Lobby)
 			{
-#if ENGINE_MINOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION >= 5)
 				SessionSearch->QuerySettings.Set("SEARCH_PRESENCE", true, EOnlineComparisonOp::Equals);
 #else
 				SessionSearch->QuerySettings.Set(SEARCH_PRESENCE, true, EOnlineComparisonOp::Equals);

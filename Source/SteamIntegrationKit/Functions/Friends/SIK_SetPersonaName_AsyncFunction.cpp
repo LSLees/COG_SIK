@@ -43,7 +43,7 @@ void USIK_SetPersonaName_AsyncFunction::Activate()
 		MarkAsGarbage();
 		return;
 	}
-	m_CallbackHandle = SteamFriends()->SetPersonaName(TCHAR_TO_UTF8(*m_PersonaName));
+	m_CallbackHandle = SIKSteamCompat::SetPersonaName(SteamFriends(), TCHAR_TO_UTF8(*m_PersonaName), 0);
 	if(m_CallbackHandle == k_uAPICallInvalid)
 	{
 		OnFailure.Broadcast();

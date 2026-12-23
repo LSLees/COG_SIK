@@ -399,11 +399,12 @@ int32 USIK_UGCLibrary::GetQueryUGCContentDescriptors(FSIK_UGCQueryHandle QueryHa
 	{
 		return 0;
 	}
-#if WITH_ENGINE_STEAM
+#if WITH_ENGINE_STEAM && (ENGINE_MAJOR_VERSION < 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION <= 3))
 	return 0;
 #else
 	EUGCContentDescriptorID ContentDescriptorsArray[50];
-	int32 NumEntries = SteamUGC()->GetQueryUGCContentDescriptors(QueryHandle.GetUGCQueryHandle(), Index, ContentDescriptorsArray, MaxEntries);
+	MaxEntries = FMath::Clamp(MaxEntries, 0, 50);
+	int32 NumEntries = FMath::Min<int32>(SteamUGC()->GetQueryUGCContentDescriptors(QueryHandle.GetUGCQueryHandle(), Index, ContentDescriptorsArray, MaxEntries), MaxEntries);
 	for(int32 i = 0; i < NumEntries; i++)
 	{
 		ContentDescriptors.Add(static_cast<ESIK_UGCContentDescriptorID>(ContentDescriptorsArray[i]));
@@ -582,7 +583,7 @@ bool USIK_UGCLibrary::AddContentDescriptor(FSIK_UGCUpdateHandle UpdateHandle,
 	{
 		return false;
 	}
-#if !WITH_ENGINE_STEAM
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 	return SteamUGC()->AddContentDescriptor(UpdateHandle.GetUGCUpdateHandle(), static_cast<EUGCContentDescriptorID>(ContentDescriptor.GetValue()));
 #else
 	return false;
@@ -600,7 +601,7 @@ bool USIK_UGCLibrary::RemoveContentDescriptor(FSIK_UGCUpdateHandle UpdateHandle,
 	{
 		return false;
 	}
-#if !WITH_ENGINE_STEAM
+#if !WITH_ENGINE_STEAM || (ENGINE_MAJOR_VERSION > 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION > 3))
 	return SteamUGC()->RemoveContentDescriptor(UpdateHandle.GetUGCUpdateHandle(), static_cast<EUGCContentDescriptorID>(ContentDescriptor.GetValue()));
 #else
 	return false;

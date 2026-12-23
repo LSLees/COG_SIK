@@ -726,7 +726,7 @@ int32 USIK_FriendsLibrary::GetUserRestrictions()
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
 	if(SteamFriends() != nullptr)
 	{
-		return SteamFriends()->GetUserRestrictions();
+		return SIKSteamCompat::GetUserRestrictions(SteamFriends(), 0);
 	}
 	return -1;
 #else
@@ -966,7 +966,7 @@ bool USIK_FriendsLibrary::BHasEquippedProfileItem(FSIK_SteamId SteamIdUser,
 	TEnumAsByte<ESIK_ECommunityProfileItemType> ItemType)
 {
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
-#if WITH_ENGINE_STEAM
+#if WITH_ENGINE_STEAM && (ENGINE_MAJOR_VERSION < 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION <= 3))
 	return false;
 #else
 	if(SteamFriends() != nullptr)
@@ -984,12 +984,12 @@ FString USIK_FriendsLibrary::GetProfileItemPropertyString(FSIK_SteamId SteamIdUs
 	TEnumAsByte<ESIK_ECommunityProfileItemType> ItemType, TEnumAsByte<ESIK_ECommunityProfileItemProperty> Property)
 {
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
-#if WITH_ENGINE_STEAM
+#if WITH_ENGINE_STEAM && (ENGINE_MAJOR_VERSION < 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION <= 3))
 	return FString();
 #else
 	if(SteamFriends() != nullptr)
 	{
-		return SteamFriends()->GetProfileItemPropertyString(SteamIdUser.GetSteamID(), static_cast<ECommunityProfileItemType>(ItemType.GetValue()), static_cast<ECommunityProfileItemProperty>(Property.GetValue()));
+		return UTF8_TO_TCHAR(SteamFriends()->GetProfileItemPropertyString(SteamIdUser.GetSteamID(), static_cast<ECommunityProfileItemType>(ItemType.GetValue()), static_cast<ECommunityProfileItemProperty>(Property.GetValue())));
 	}
 	return FString();
 #endif
@@ -1003,7 +1003,7 @@ int32 USIK_FriendsLibrary::GetProfileItemPropertyUint(FSIK_SteamId SteamIdUser,
 {
 	
 #if (WITH_ENGINE_STEAM && ONLINESUBSYSTEMSTEAM_PACKAGE) || (WITH_STEAMKIT && !WITH_ENGINE_STEAM)
-#if WITH_ENGINE_STEAM
+#if WITH_ENGINE_STEAM && (ENGINE_MAJOR_VERSION < 5 || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION <= 3))
 	return -1;
 #else
 	if(SteamFriends() != nullptr)
