@@ -4,6 +4,7 @@
 #include "SteamSocketsSubsystem.h"
 #include "SteamSocketsNetDriver.h"
 #include "SteamSocket.h"
+#include "Misc/EngineVersionComparison.h"
 #include "Net/DataChannel.h"
 #include "PacketHandlers/StatelessConnectHandlerComponent.h"
 
@@ -200,7 +201,16 @@ void USteamSocketsNetConnection::HandleRecvMessage(void* InData, int32 SizeOfDat
 
 				UE_LOG(LogNet, Log, TEXT("SteamSockets: Connectionless handshake complete"));
 				bInConnectionlessHandshake = false;
-				
+
+#if !UE_VERSION_OLDER_THAN(5, 9, 0)
+				// UE 5.9+: this connection's handler was set up before the handshake, so it holds a stale client ID and
+				// would drop every game packet. Copy the completed handshake over before the challenge data is reset.
+				if (StatelessConnectComponent.IsValid())
+				{
+					StatelessConnectComponent.Pin()->SetDriver(SteamNetDriver);
+				}
+#endif
+
 				// Reset the challenge data for the future
 				if (StatelessConnect.IsValid())
 				{

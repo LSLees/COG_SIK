@@ -984,7 +984,6 @@ struct FSIK_SteamNetworkingIdentity
 		{
 		case SteamNetworkingIdentityType_Invalid:
 			return SteamNetworkingIdentity;
-			break;
 		case SteamNetworkingIdentityType_SteamID:
 			SteamNetworkingIdentity.SetSteamID(m_steamID.GetSteamID());
 			break;
