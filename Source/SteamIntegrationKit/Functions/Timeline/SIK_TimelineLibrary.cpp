@@ -19,7 +19,8 @@ void USIK_TimelineLibrary::SetTimelineStateDescription(FString pchDescription, f
 	{
 		return;
 	}
-	SteamTimeline()->SetTimelineStateDescription(TCHAR_TO_ANSI(*pchDescription), flTimeDelta);
+	// SDK 1.64: SetTimelineStateDescription was renamed to SetTimelineTooltip.
+	SteamTimeline()->SetTimelineTooltip(TCHAR_TO_ANSI(*pchDescription), flTimeDelta);
 #endif
 #endif
 }
@@ -34,7 +35,8 @@ void USIK_TimelineLibrary::ClearTimelineStateDescription(float flTimeDelta)
 	{
 		return;
 	}
-	SteamTimeline()->ClearTimelineStateDescription(flTimeDelta);
+	// SDK 1.64: ClearTimelineStateDescription was renamed to ClearTimelineTooltip.
+	SteamTimeline()->ClearTimelineTooltip(flTimeDelta);
 #endif
 #endif
 }
@@ -50,7 +52,9 @@ void USIK_TimelineLibrary::AddTimelineEvent(FString pchIcon, FString pchTitle, F
 	{
 		return;
 	}
-	SteamTimeline()->AddTimelineEvent(TCHAR_TO_ANSI(*pchIcon), TCHAR_TO_ANSI(*pchTitle), TCHAR_TO_ANSI(*pchDescription), unPriority, flStartOffsetSeconds, flDurationSecondsm, static_cast<ETimelineEventClipPriority>(ePossibleClip.GetValue()));
+	// SDK 1.64: AddTimelineEvent was replaced by AddRangeTimelineEvent
+	// (param order changed to title, description, icon, ...).
+	SteamTimeline()->AddRangeTimelineEvent(TCHAR_TO_ANSI(*pchTitle), TCHAR_TO_ANSI(*pchDescription), TCHAR_TO_ANSI(*pchIcon), unPriority, flStartOffsetSeconds, flDurationSecondsm, static_cast<ETimelineEventClipPriority>(ePossibleClip.GetValue()));
 #endif
 #endif
 }

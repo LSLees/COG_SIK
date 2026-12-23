@@ -171,7 +171,9 @@ bool USIK_UserStatsLibrary::CacheCurrentStats()
 	{
 		return false;
 	}
-	return SteamUserStats()->RequestCurrentStats();
+	// SDK 1.64: RequestCurrentStats() was removed; RequestUserStats() for the local
+	// user is the equivalent (triggers UserStatsReceived_t).
+	return SteamUserStats()->RequestUserStats(SteamUser()->GetSteamID()) != k_uAPICallInvalid;
 #else
 	return false;
 #endif
@@ -453,7 +455,9 @@ bool USIK_UserStatsLibrary::RequestCurrentStats()
 	{
 		return false;
 	}
-	return SteamUserStats()->RequestCurrentStats();
+	// SDK 1.64: RequestCurrentStats() was removed; RequestUserStats() for the local
+	// user is the equivalent (triggers UserStatsReceived_t).
+	return SteamUserStats()->RequestUserStats(SteamUser()->GetSteamID()) != k_uAPICallInvalid;
 #else
 	return false;
 #endif

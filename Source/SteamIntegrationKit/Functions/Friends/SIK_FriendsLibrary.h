@@ -468,12 +468,8 @@ public:
 	UFUNCTION(BlueprintCallable, DisplayName = "Get Steam Small Friend Avatar", meta=(Keywords="GetSmallFriendAvatar"), Category = "Steam Integration Kit || SDK Functions || Friends")
 	static UTexture2D* GetSmallFriendAvatar(FSIK_SteamId SteamIdFriend, int32& Avatar);
 
-	/*
-	Gets the user restrictions.
-	@return - The user restrictions as an int.
-	*/
-	UFUNCTION(BlueprintCallable, DisplayName = "Get Steam User Restrictions", meta=(Keywords="GetUserRestrictions"), Category = "Steam Integration Kit || SDK Functions || Friends")
-	static int32 GetUserRestrictions();
+	// SDK 1.64: ISteamFriends::GetUserRestrictions() was removed by Valve with no
+	// replacement, so the "Get Steam User Restrictions" node has been removed.
 
 	/*
 	Checks if the user has a specific friend.
